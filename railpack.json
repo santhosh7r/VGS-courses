@@ -1,0 +1,10 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "steps": {
+    "install": {
+      "variables": {
+        "PNPM_CONFIG_STRICT_DEP_BUILDS": "false"
+      }
+    }
+  }
+}
