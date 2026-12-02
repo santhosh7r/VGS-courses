@@ -6,6 +6,7 @@ import { Progress } from '@/components/ui/progress'
 import Link from 'next/link'
 import { ArrowLeft, Clock, AlertCircle, CheckCircle2, XCircle, ExternalLink } from 'lucide-react'
 import SubmissionForm from '@/components/dashboard/submission-form'
+import DueBadge from '@/components/due-badge'
 import { formatISTDate, formatISTDateTime, formatISTTime } from '@/lib/date-utils'
 
 interface PageProps {
@@ -71,8 +72,9 @@ export default async function AssignmentDetailPage({ params }: PageProps) {
       </Button>
 
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground">{assignment.title}</h1>
+        <h1 className="font-display text-[34px] leading-[1.05] tracking-[-0.015em] text-foreground sm:text-[42px]">{assignment.title}</h1>
         <p className="text-muted-foreground mt-2">{course?.title}</p>
+        <DueBadge due={assignment.due_date} done={!!submission && status !== 'rejected'} className="mt-3" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

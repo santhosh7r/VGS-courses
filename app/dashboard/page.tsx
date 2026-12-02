@@ -5,9 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import Link from 'next/link'
-import { formatISTDate } from '@/lib/date-utils'
+import DueBadge from '@/components/due-badge'
 import {
-  Zap, Flame, Trophy, BookOpen, Award, ArrowRight, Target, ClipboardList,
+  Zap, Flame, Trophy, BookOpen, Award, ArrowRight, Target, ClipboardList, HelpCircle,
 } from 'lucide-react'
 
 export default async function DashboardPage() {
@@ -25,7 +25,8 @@ export default async function DashboardPage() {
       courses (
         id, title, description,
         lessons ( id, title, order_index, is_published ),
-        assignments ( id, title, due_date, is_published )
+        assignments ( id, title, due_date, is_published ),
+        quizzes ( id, title, due_date, is_published )
       )
     `
     )
@@ -39,7 +40,7 @@ export default async function DashboardPage() {
   if (!course) {
     return (
       <div className="p-4 sm:p-6 lg:p-8">
-        <h1 className="text-3xl font-bold text-foreground mb-2">Welcome, {firstName}!</h1>
+        <h1 className="font-display text-[34px] leading-[1.05] tracking-[-0.015em] text-foreground sm:text-[42px] mb-2">Welcome, {firstName}!</h1>
         <Card className="max-w-2xl mt-6">
           <CardHeader>
             <CardTitle>No Course Assigned Yet</CardTitle>
@@ -57,7 +58,7 @@ export default async function DashboardPage() {
     )
   }
 
-  const [{ data: progress }, { data: earned }, { data: achievements }, leaderboardRes, { data: submissions }] =
+  const [{ data: progress }, { data: earned }, { data: achievements }, leaderboardRes, { data: submissions }, { data: quizAttempts }] =
     await Promise.all([
       supabase.from('lesson_progress').select('lesson_id').eq('student_id', user.id),
       supabase
@@ -67,6 +68,7 @@ export default async function DashboardPage() {
       supabase.from('achievements').select('title, xp_threshold').order('xp_threshold'),
       supabase.rpc('course_leaderboard'),
       supabase.from('submissions').select('assignment_id, status').eq('student_id', user.id),
+      supabase.from('quiz_attempts').select('quiz_id').eq('student_id', user.id),
     ])
 
   const lessons = (course.lessons || [])
@@ -89,9 +91,18 @@ export default async function DashboardPage() {
   })
 
   const subByAssignment = new Map((submissions || []).map((s: any) => [s.assignment_id, s.status]))
-  const pendingAssignments = assignments.filter(
-    (a: any) => subByAssignment.get(a.id) !== 'approved'
-  )
+  // Soonest (or overdue) deadline first; assignments without a due date last.
+  const dueTime = (a: any) => (a.due_date ? new Date(a.due_date).getTime() : Infinity)
+  const pendingAssignments = assignments
+    .filter((a: any) => subByAssignment.get(a.id) !== 'approved')
+    .sort((a: any, b: any) => dueTime(a) - dueTime(b))
+
+  // Quiz due dates are reminders only: list every quiz with a deadline that
+  // the student hasn't taken yet, soonest (or overdue) first.
+  const attemptedQuizIds = new Set((quizAttempts || []).map((q: any) => q.quiz_id))
+  const quizDeadlines = (course.quizzes || [])
+    .filter((q: any) => q.is_published && q.due_date && !attemptedQuizIds.has(q.id))
+    .sort((a: any, b: any) => new Date(a.due_date).getTime() - new Date(b.due_date).getTime())
 
   const leaderboard: any[] = leaderboardRes.data || []
   const myRank = leaderboard.findIndex(r => r.student_id === user.id) + 1
@@ -108,7 +119,7 @@ export default async function DashboardPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-foreground">Welcome back, {firstName}!</h1>
+        <h1 className="font-display text-[34px] leading-[1.05] tracking-[-0.015em] text-foreground sm:text-[42px]">Welcome back, {firstName}!</h1>
         <p className="text-muted-foreground mt-1">{course.title}</p>
       </div>
 
@@ -130,9 +141,9 @@ export default async function DashboardPage() {
             <p className="text-xs text-muted-foreground">Total XP</p>
           </CardContent>
         </Card>
-        <Card className="bg-linear-to-br from-orange-500/10 to-transparent">
+        <Card className="bg-linear-to-br from-primary/10 to-transparent">
           <CardContent className="pt-6">
-            <Flame className="w-6 h-6 text-orange-500 mb-2" />
+            <Flame className="w-6 h-6 text-primary mb-2" />
             <p className="text-3xl font-bold">{student?.streak ?? 0} days</p>
             <p className="text-xs text-muted-foreground">
               Current streak · best {student?.longest_streak ?? 0}
@@ -213,13 +224,9 @@ export default async function DashboardPage() {
                         href={`/dashboard/assignments/${a.id}`}
                         className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-muted transition-colors"
                       >
-                        <div>
+                        <div className="min-w-0 space-y-1.5">
                           <p className="font-medium text-sm">{a.title}</p>
-                          {a.due_date && (
-                            <p className="text-xs text-muted-foreground">
-                              Due {formatISTDate(a.due_date)}
-                            </p>
-                          )}
+                          <DueBadge due={a.due_date} done={status === 'submitted'} />
                         </div>
                         <span
                           className={`text-xs uppercase px-2 py-0.5 rounded ${
@@ -241,6 +248,33 @@ export default async function DashboardPage() {
               )}
             </CardContent>
           </Card>
+
+          {/* Quiz deadlines (reminder only) */}
+          {quizDeadlines.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <HelpCircle className="w-5 h-5 text-primary" />
+                  Quiz Deadlines
+                </CardTitle>
+                <CardDescription>Quizzes you haven&apos;t taken yet</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  {quizDeadlines.map((q: any) => (
+                    <Link
+                      key={q.id}
+                      href={`/dashboard/quizzes/${q.id}`}
+                      className="flex flex-col gap-2 rounded-lg border border-border p-3 transition-colors hover:bg-muted sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <p className="text-sm font-medium">{q.title}</p>
+                      <DueBadge due={q.due_date} />
+                    </Link>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         {/* Sidebar */}

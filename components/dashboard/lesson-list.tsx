@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { CheckCircle, Lock, BookOpen } from 'lucide-react'
+import { CheckCircle, Lock, BookOpen, CalendarDays } from 'lucide-react'
+import { formatISTWeekdayDateTime } from '@/lib/date-utils'
 
 interface Lesson {
   id: string
@@ -9,6 +10,7 @@ interface Lesson {
   description: string
   is_published: boolean
   order_index: number
+  scheduled_at?: string | null
   lesson_resources: any[]
 }
 
@@ -41,6 +43,12 @@ export default function LessonList({
                     <CardDescription className="line-clamp-2 mt-1">
                       {lesson.description}
                     </CardDescription>
+                    {lesson.scheduled_at && (
+                      <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <CalendarDays className="h-3.5 w-3.5" />
+                        Class · {formatISTWeekdayDateTime(lesson.scheduled_at)}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>

@@ -1,8 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
+import ResourceDownload from '@/components/resource-download'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
-import { ArrowLeft, Download, Play } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Download, Play } from 'lucide-react'
+import { formatISTWeekdayDateTime } from '@/lib/date-utils'
 import LessonCompleteButton from '@/components/dashboard/lesson-complete-button'
 import YouTubeEmbed from '@/components/youtube-embed'
 
@@ -28,6 +30,7 @@ export default async function LessonDetailPage({ params }: PageProps) {
       description,
       content,
       video_url,
+      scheduled_at,
       course_id,
       courses (
         id,
@@ -38,6 +41,9 @@ export default async function LessonDetailPage({ params }: PageProps) {
         title,
         resource_type,
         file_url,
+        storage_path,
+        file_name,
+        file_size,
         created_at
       )
     `
@@ -84,8 +90,14 @@ export default async function LessonDetailPage({ params }: PageProps) {
       </Button>
 
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground">{lesson.title}</h1>
+        <h1 className="font-display text-[34px] leading-[1.05] tracking-[-0.015em] text-foreground sm:text-[42px]">{lesson.title}</h1>
         <p className="text-muted-foreground mt-2">{course?.title}</p>
+        {lesson.scheduled_at && (
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium text-muted-foreground">
+            <CalendarDays className="h-3.5 w-3.5" />
+            Class · {formatISTWeekdayDateTime(lesson.scheduled_at)}
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -123,28 +135,16 @@ export default async function LessonDetailPage({ params }: PageProps) {
           {lesson.lesson_resources && lesson.lesson_resources.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Learning Resources</CardTitle>
+                <CardTitle>Files &amp; resources</CardTitle>
                 <CardDescription>
-                  {lesson.lesson_resources.length} file
-                  {lesson.lesson_resources.length !== 1 ? 's' : ''} available
+                  {lesson.lesson_resources.length} item
+                  {lesson.lesson_resources.length !== 1 ? 's' : ''} · download slides and notes for this lesson
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
+                <div className="grid gap-2 sm:grid-cols-2">
                   {lesson.lesson_resources.map((resource: any) => (
-                    <a
-                      key={resource.id}
-                      href={resource.file_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-muted transition-colors"
-                    >
-                      <div>
-                        <p className="font-medium">{resource.title}</p>
-                        <p className="text-xs text-muted-foreground">{resource.resource_type}</p>
-                      </div>
-                      <Download className="w-4 h-4 text-primary" />
-                    </a>
+                    <ResourceDownload key={resource.id} resource={resource} />
                   ))}
                 </div>
               </CardContent>

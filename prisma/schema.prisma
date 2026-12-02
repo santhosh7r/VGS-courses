@@ -1,0 +1,13 @@
+// Prisma is used for database MIGRATIONS on the Supabase Postgres database.
+// The app itself talks to Supabase through @supabase/ssr (Row Level Security
+// applies per user), so no Prisma Client is generated.
+//
+//   pnpm db:migrate   apply pending migrations   (prisma migrate deploy)
+//   pnpm db:status    show migration status
+//   pnpm db:pull      refresh the models below from the live database
+//
+// The connection string comes from DATABASE_URL (see prisma.config.ts).
+
+datasource db {
+  provider = "postgresql"
+}

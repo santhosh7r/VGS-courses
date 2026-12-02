@@ -1,5 +1,5 @@
 /**
- * Execution Score™ — 100x Hub's signature metric.
+ * Execution Score™ — Rethink Passion's signature metric.
  * A 0–100 composite of how consistently a student executes: lesson completion,
  * assignment performance, streak momentum and day-to-day consistency.
  */
@@ -27,7 +27,7 @@ export function computeExecutionScore(i: ExecutionInputs): number {
 
 export function executionTier(score: number): { label: string; color: string } {
   if (score >= 80) return { label: 'Elite Executor', color: '#16a34a' }
-  if (score >= 60) return { label: 'Strong Executor', color: '#f97316' }
+  if (score >= 60) return { label: 'Strong Executor', color: '#ed1c24' }
   if (score >= 40) return { label: 'Building Momentum', color: '#eab308' }
   return { label: 'Getting Started', color: '#9ca3af' }
 }

@@ -7,7 +7,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Ban } from 'lucide-react'
 import DashboardNav from '@/components/dashboard/dashboard-nav'
 import CommandPalette from '@/components/command-palette'
+import AppTopBar from '@/components/app-topbar'
 import { getISTDateKey } from '@/lib/date-utils'
+
+/** Signed-in areas are not for search engines. */
+export const metadata = { robots: { index: false, follow: false } }
 
 export default async function DashboardLayout({
   children,
@@ -31,14 +35,19 @@ export default async function DashboardLayout({
     .maybeSingle()
 
   if (admin) {
-    redirect('/admin')
+    redirect('/company')
   }
 
   const { data: student } = await supabase
     .from('students')
-    .select('status, last_login_at, onboarding_completed')
+    .select('full_name, status, last_login_at, onboarding_completed, must_change_password')
     .eq('id', user.id)
     .maybeSingle()
+
+  // First sign-in with the auto-generated password: choose your own first.
+  if (student?.must_change_password) {
+    redirect('/auth/change-password')
+  }
 
   // Suspended students keep their account but lose all access.
   if (student?.status === 'suspended') {
@@ -79,11 +88,21 @@ export default async function DashboardLayout({
       .insert({ student_id: user.id, type: 'login', detail: { device }, xp_delta: 0 })
   }
 
+  const account = {
+    panel: 'student' as const,
+    name: student?.full_name || '',
+    email: user.email ?? null,
+    roleLabel: 'Student',
+  }
+
   return (
     <div className="flex h-screen bg-background">
-      <DashboardNav />
+      <DashboardNav account={account} />
       {/* pt-14 on mobile clears the fixed top bar from DashboardNav. */}
-      <main className="flex-1 overflow-auto pt-14 md:pt-0">{children}</main>
+      <main className="flex-1 overflow-auto bg-surface pt-14 md:pt-0">
+        <AppTopBar {...account} />
+        <div className="mx-auto w-full max-w-7xl">{children}</div>
+      </main>
       <CommandPalette role="student" />
     </div>
   )

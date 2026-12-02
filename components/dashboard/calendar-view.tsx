@@ -30,6 +30,7 @@ interface Deadline {
   id: string
   title: string
   due_date: string
+  kind?: 'assignment' | 'quiz'
 }
 interface Item {
   id: string
@@ -43,7 +44,7 @@ interface Item {
 }
 
 const TYPE_META: Record<string, { label: string; color: string; icon: any }> = {
-  class: { label: 'Class', color: '#f97316', icon: GraduationCap },
+  class: { label: 'Class', color: '#ed1c24', icon: GraduationCap },
   session: { label: 'Live Session', color: '#3b82f6', icon: Video },
   task: { label: 'Task', color: '#eab308', icon: ClipboardList },
   deadline: { label: 'Deadline', color: '#ef4444', icon: AlertCircle },
@@ -96,11 +97,11 @@ export default function CalendarView({
       list.push({
         id: 'due-' + d.id,
         title: d.title,
-        description: 'Assignment deadline',
+        description: d.kind === 'quiz' ? 'Quiz deadline' : 'Assignment deadline',
         type: 'deadline',
         date: new Date(d.due_date),
         personal: false,
-        href: '/dashboard/assignments/' + d.id,
+        href: (d.kind === 'quiz' ? '/dashboard/quizzes/' : '/dashboard/assignments/') + d.id,
       })
     }
     return list.sort((a, b) => a.date.getTime() - b.date.getTime())

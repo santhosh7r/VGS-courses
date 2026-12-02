@@ -19,7 +19,7 @@ export default async function StudentNotificationsPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
-      <h1 className="text-3xl font-bold text-foreground mb-6">Notifications</h1>
+      <h1 className="font-display text-[34px] leading-[1.05] tracking-[-0.015em] text-foreground sm:text-[42px] mb-6">Notifications</h1>
       <div className="max-w-2xl">
         <NotificationsView notifications={notifications || []} />
       </div>

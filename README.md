@@ -1,227 +1,184 @@
-# EduHub - Cohort-Based Learning Platform
+# Rethink Passion
 
-A modern, full-stack learning management system built with Next.js 16, Supabase, and TypeScript. Designed for structured, cohort-based learning with lessons, assignments, progress tracking, and analytics.
+**Rethink Passion** is a day-by-day programme by
+[Velozity Global Solutions](https://www.velozityglobal.com/) that teaches prompt
+engineering, agentic AI and everyday AI automation. It runs on short lessons,
+live practice and mentor feedback.
+
+This repository is **one Next.js app on one domain**. It contains:
+
+| Path | What it is | Who uses it |
+|---|---|---|
+| `/` | Public landing page | Everyone |
+| `/auth/login` | The **single sign-in page** | Students, staff and super admins |
+| `/dashboard` | Student dashboard | Learners |
+| `/company` | Company panel | Super admins and course staff |
+
+After signing in, each person is sent to the right area for their role.
+
+![Landing page](docs/screenshots/hero-desktop.png)
+
+---
 
 ## Features
 
-### For Students
-- **Dashboard**: Overview of enrolled cohorts and progress
-- **Course Access**: Browse and access all courses in enrolled cohorts
-- **Lessons**: Study lesson content with downloadable resources
-- **Assignments**: Submit work for grading with detailed instructions
-- **Progress Tracking**: Monitor XP earned, streaks maintained, and completion rates
-- **Performance Metrics**: Track personal learning metrics across courses
+### Public site
+- **One-screen hero** with a serif headline, floating proof cards and a rotating badge, sized to the viewport.
+- **Feature bento**, the daily loop (Learn → Practise → Submit → Level up), what you'll learn, who it's for, FAQ, a dark call-to-action card and a footer wordmark.
+- **One accent colour.** Surfaces are white and Velozity red `#ED1C24` is the only accent. Display type is Instrument Serif and UI text is Geist.
 
-### For Instructors
-- **Course Management**: Create and organize courses with lessons
-- **Lesson Creation**: Write lesson content with resources and file attachments
-- **Assignment Design**: Create assignments with due dates and point values
-- **Submission Review**: View all student submissions in one place
-- **Grading**: Grade submissions and provide detailed feedback
-- **Analytics**: View cohort-wide and individual student performance
-- **Student Management**: Monitor enrolled students and track progress
+### One sign-in for everyone
+- **Email and password only**, through Supabase Auth. Sign-up is invite-only and runs through an allowlist.
+- **Routing by role.** Admins and staff go to `/company` and students go to `/dashboard`. The old `/company/login` address redirects to `/auth/login`.
+- **One session cookie** (`sb-rethink-session`) for the whole domain.
 
-### Platform Features
-- **Authentication**: Secure email/password authentication with Supabase Auth
-- **Role-Based Access**: Different interfaces for students, instructors, and admins
-- **Row Level Security**: Data protection through database-level access controls
-- **Progress Tracking**: Automatic tracking of lessons and assignments completed
-- **Gamification**: Students earn XP points and maintain learning streaks
-- **Real-Time Updates**: Live data syncing with Supabase
-- **Responsive Design**: Mobile-friendly UI with Tailwind CSS
+### Company panel (super admin and staff)
+- **Role-based access** enforced with Postgres Row Level Security. A super admin sees everything; staff see only the courses assigned to them.
+- **Staff management.** New staff get an auto-generated password with copy buttons. Courses are assigned through a searchable multi-select.
+- **Courses and Course Management.** A course switcher sits at the top. Course tabs cover lessons, modules, assignments, quizzes, batches, students, schedule, live playground, leaderboard and settings.
+- **Everything opens in popups.** Lesson, assignment, quiz, grading and "new" forms open over the course using intercepting routes.
+- **Lesson files.** Upload PDF, PowerPoint, Word or Excel files (up to 50 MB). Students download them through short-lived signed URLs.
+- **Batches** are numbered automatically, and each student can be placed in a batch.
+- **Calendar** of classes, tasks, live sessions and due dates, with a course filter.
+- Grading with written feedback, quiz results, announcements and a notification bell.
 
-## Tech Stack
+### Student dashboard
+- Day-by-day lessons with video, content and downloadable files.
+- Assignments with mentor feedback, plus auto-graded quizzes.
+- Execution Score, XP, streaks, badges and a leaderboard.
+- Personal calendar and the live class playground.
 
-- **Frontend**: Next.js 16, React 19, TypeScript
-- **Database**: Supabase PostgreSQL with Row Level Security
-- **Authentication**: Supabase Auth
-- **Styling**: Tailwind CSS + shadcn/ui components
-- **Deployment**: Vercel
-- **Date Handling**: date-fns
+## Screenshots
 
-## Getting Started
+| Single sign-in | Mobile home |
+|---|---|
+| ![Sign in](docs/screenshots/sign-in.png) | ![Mobile](docs/screenshots/hero-mobile.png) |
+
+| Course management | New lesson popup (file upload) |
+|---|---|
+| ![Course management](docs/screenshots/course-management.png) | ![New lesson](docs/screenshots/new-lesson-popup.png) |
+
+| Add staff (auto password) | Calendar |
+|---|---|
+| ![Add staff](docs/screenshots/add-staff-popup.png) | ![Calendar](docs/screenshots/calendar.png) |
+
+![What you'll learn](docs/screenshots/what-you-learn.png)
+
+## Architecture Diagram
+
+```mermaid
+flowchart LR
+    V([Visitor]) --> HOME["/ · landing page"]
+    HOME -->|Sign in| LOGIN["/auth/login · one sign-in"]
+
+    subgraph Next["Next.js 16 app · one Vercel project · one domain"]
+        PROXY[proxy.ts<br/>session refresh · route guards]
+        HOME
+        LOGIN
+        DASH["/dashboard · students"]
+        CO["/company · super admin & staff"]
+        API["/api/company/* · route handlers"]
+    end
+
+    LOGIN -->|student| DASH
+    LOGIN -->|admin or staff| CO
+    PROXY -.guards.-> DASH & CO
+
+    subgraph Supabase
+        AUTH[Auth<br/>email + password]
+        DB[(Postgres<br/>Row Level Security)]
+        ST[(Storage<br/>lesson-files · private)]
+    end
+
+    DASH & CO -->|signed-in user| DB
+    CO --> API -->|service role, after role check| AUTH & DB
+    DASH & CO -->|signed URLs| ST
+    MIG[Prisma Migrate<br/>prisma/migrations] -.DATABASE_URL.-> DB
+```
+
+**How access works**
+- Pages query Supabase **as the signed-in user**, so Row Level Security decides what each role can see. The helpers are `is_super_admin()`, `can_manage_course()` and `can_manage_student()`.
+- The service-role key is used only in route handlers under `app/api/company`, and only after the caller's role has been checked.
+
+| Path | Purpose |
+|---|---|
+| `app/page.tsx` | Landing page |
+| `app/auth/` | Sign-in, password setup, auth callback |
+| `app/dashboard/` | Student dashboard |
+| `app/company/(panel)/` | Company panel; `@modal/` holds the popup routes |
+| `app/api/company/` | Staff, courses and student-invite APIs |
+| `components/` | Shared UI: app frame, brand logo, `admin/` dialogs and managers |
+| `lib/supabase/` | Browser, server, proxy and service clients; cookie name |
+| `lib/admin-access.ts` | Role and assigned courses for the signed-in admin |
+| `prisma/migrations/` | Database schema history, applied with Prisma Migrate |
+
+**Stack:** Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4, Radix UI / shadcn, Supabase (Auth, Postgres, Storage), Prisma Migrate and pnpm.
+
+## Setup Guide
 
 ### Prerequisites
-- Node.js 18+ and pnpm
-- Supabase account and project
-- Vercel account (for deployment)
+- Node.js 20+ (22+ recommended) and pnpm 11 (`corepack enable`)
+- A Supabase project
 
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd eduhub
-   ```
-
-2. **Install dependencies**
-   ```bash
-   pnpm install
-   ```
-
-3. **Set up environment variables**
-   Create a `.env.local` file in the root directory:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   ```
-
-4. **Run the development server**
-   ```bash
-   pnpm dev
-   ```
-
-5. **Open the app**
-   Navigate to `http://localhost:3000`
-
-### Initial Setup
-
-1. Visit `http://localhost:3000` and sign up for an account
-2. Choose your role (student or instructor)
-3. For instructors: Create an organization and cohort
-4. For students: Wait to be enrolled in a cohort by an administrator
-
-## Project Structure
-
-```
-eduhub/
-├── app/
-│   ├── auth/                 # Authentication pages
-│   ├── dashboard/            # Protected dashboard routes
-│   ├── page.tsx             # Landing page
-│   └── layout.tsx           # Root layout
-├── components/
-│   ├── ui/                  # Shadcn UI components
-│   └── dashboard/           # Dashboard components
-├── lib/
-│   └── supabase/            # Supabase client configuration
-├── public/                  # Static assets
-└── middleware.ts            # Auth middleware
-```
-
-## Key Pages
-
-### Public
-- `/` - Landing page with feature overview
-- `/auth/login` - User sign in
-- `/auth/sign-up` - User registration
-- `/auth/sign-up-success` - Confirmation page
-
-### Student Routes
-- `/dashboard` - Student dashboard with progress
-- `/dashboard/courses` - All enrolled courses
-- `/dashboard/courses/[courseId]` - Course details with lessons and assignments
-- `/dashboard/lessons/[lessonId]` - Individual lesson with resources
-- `/dashboard/assignments/[assignmentId]` - Assignment details and submission
-
-### Instructor Routes
-- `/dashboard/manage` - Course and student management
-- `/dashboard/manage/new-course` - Create new course
-- `/dashboard/manage/courses/[courseId]` - Edit course and manage content
-- `/dashboard/manage/courses/[courseId]/new-lesson` - Create lesson
-- `/dashboard/manage/courses/[courseId]/new-assignment` - Create assignment
-- `/dashboard/manage/assignments/[assignmentId]` - View submissions
-- `/dashboard/manage/cohorts/[cohortId]/analytics` - Cohort analytics
-
-## Database Schema
-
-### Users & Profiles
-- `auth.users` - Supabase authentication
-- `profiles` - User profile information with roles
-
-### Organizations & Cohorts
-- `organizations` - Learning organizations
-- `cohorts` - Cohorts within organizations with start/end dates
-
-### Courses & Content
-- `courses` - Courses within cohorts
-- `lessons` - Individual lessons within courses
-- `lesson_resources` - Files and resources for lessons
-
-### Learning & Assessment
-- `assignments` - Assignments within courses
-- `enrollments` - Student enrollment in cohorts
-- `submissions` - Assignment submissions from students
-- `progress` - Student progress tracking per course
-
-## Security Features
-
-1. **Row Level Security (RLS)**: Database-level access control
-2. **Authentication**: Supabase Auth with secure sessions
-3. **Authorization**: Role-based access control throughout the app
-4. **Data Protection**: Encrypted sensitive data in transit
-5. **Email Verification**: Required for account activation
-
-## Deployment
-
-### To Vercel
-
-1. **Push to GitHub** and connect repository to Vercel
-2. **Set environment variables** in Vercel Dashboard:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-3. **Deploy** - Vercel automatically builds and deploys
-
-See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed deployment instructions.
-
-## Development
-
-### Running Tests
+### 1. Install
 ```bash
-# Run linting
-pnpm lint
-
-# Type checking
-pnpm type-check
+git clone <this-repo-url> rethink-passion
+cd rethink-passion
+pnpm install
 ```
 
-### Building for Production
+### 2. Environment variables
+Create a `.env.local` file in the project root with the variables below. **Never commit `.env*` files.** They are git-ignored.
+
+| Variable | Where to find it | Used by |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API | App |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API (publishable key) | App |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API (secret key). Server only. | API routes |
+| `DATABASE_URL` | Supabase → Connect → Direct connection | Prisma migrations only |
+
+### 3. Database
 ```bash
-pnpm build
-pnpm start
+pnpm db:status     # show which migrations are applied
+pnpm db:migrate    # apply all migrations (prisma migrate deploy)
+```
+Next, create the first super admin in Supabase Auth (Authentication → Users → Add user) with this app metadata:
+`{"account_type":"admin","role":"super_admin"}`.
+
+Then open **Supabase → Authentication → URL Configuration**:
+- Set the **Site URL** to your domain.
+- Add `https://<your-domain>/auth/callback` to the redirect URLs.
+
+### 4. Run
+```bash
+pnpm dev           # http://localhost:3000
+pnpm typecheck
+pnpm build && pnpm start
 ```
 
-## API Routes
+### Deploy (Vercel)
+1. Import the repo as **one** Vercel project (framework: Next.js, root directory `/`).
+2. Add the first three environment variables above. `DATABASE_URL` is only needed where you run migrations.
+3. Attach your domain.
 
-The application uses primarily server components with some API routes for submissions:
-- Server-side rendering for SEO and performance
-- Supabase client SDK for database operations
-- Server actions for mutations
+## Future Improvements
+- Finish the page-level redesign of the student dashboard. The app frame, popups and shared components are already in place.
+- Bulk-import students and batches from a CSV roster.
+- Drag-and-drop ordering for lessons, modules and batches.
+- Email notifications for submissions and grades.
+- Playwright tests for each role, plus RLS policy tests in CI.
+- Open Graph images, `sitemap.xml` and structured data for the landing page.
+- Replace the generated logo with the official Rethink Passion artwork.
 
-## Contributing
+## Lessons Learned
+- **One app, one domain, one sign-in is simpler.** Merging the separate landing and platform apps removed cross-domain links, a second deployment and the double cookie. A single login page that routes by role is easier for users than separate student and company logins.
+- **Enforce roles in the database.** Row Level Security with small `SECURITY DEFINER` helpers made staff scoping correct everywhere at once, including pages written before roles existed.
+- **Never trust user-editable metadata for privilege.** Admin accounts are created only through server-side paths.
+- **GoTrue writes `app_metadata` after the insert.** Staff creation therefore registers pending staff in a service-only table that the sign-up trigger reads.
+- **Rehearse migrations in a rolled-back transaction** against the real database before running `prisma migrate deploy`.
+- **Intercepting routes give popups for free**, and one shared dialog layout (fixed header, scrolling body, fixed footer) stopped buttons from overlapping fields.
+- **Fit the hero to the viewport, not to the content**, and show decorations only where there is room.
 
-Contributions are welcome! Please follow these steps:
-1. Create a feature branch
-2. Make your changes
-3. Test thoroughly
-4. Submit a pull request
+---
 
-## Future Enhancements
-
-- Live video class integration
-- Discussion forums per course
-- Peer code review system
-- Certificate generation
-- Mobile app
-- Advanced analytics and reporting
-- Third-party LMS integrations
-
-## License
-
-MIT
-
-## Support
-
-For questions or support:
-- GitHub Issues: Report bugs or request features
-- Email: support@eduhub.app
-- Documentation: See DEPLOYMENT.md and project comments
-
-## Acknowledgments
-
-Built with:
-- [Next.js](https://nextjs.org)
-- [Supabase](https://supabase.com)
-- [shadcn/ui](https://ui.shadcn.com)
-- [Tailwind CSS](https://tailwindcss.com)
-# VGS-courses
+&copy; Velozity Global Solutions. All rights reserved.

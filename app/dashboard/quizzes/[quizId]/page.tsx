@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react'
 import QuizTaker from '@/components/dashboard/quiz-taker'
 import QuizReview from '@/components/dashboard/quiz-review'
 import { formatISTDateTime } from '@/lib/date-utils'
+import DueBadge from '@/components/due-badge'
 
 interface PageProps {
   params: Promise<{ quizId: string }>
@@ -22,7 +23,7 @@ export default async function TakeQuizPage({ params }: PageProps) {
   // RLS limits this to published quizzes in the student's own course.
   const { data: quiz } = await supabase
     .from('quizzes')
-    .select('id, title, description, xp_reward, questions, course_id')
+    .select('id, title, description, xp_reward, questions, course_id, due_date')
     .eq('id', quizId)
     .maybeSingle()
 
@@ -71,7 +72,7 @@ export default async function TakeQuizPage({ params }: PageProps) {
       </Button>
 
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground">{quiz.title}</h1>
+        <h1 className="font-display text-[34px] leading-[1.05] tracking-[-0.015em] text-foreground sm:text-[42px]">{quiz.title}</h1>
         {quiz.description && (
           <p className="text-muted-foreground mt-2">{quiz.description}</p>
         )}
@@ -79,6 +80,7 @@ export default async function TakeQuizPage({ params }: PageProps) {
           {safeQuestions.length} question{safeQuestions.length !== 1 ? 's' : ''} · up to{' '}
           {quiz.xp_reward} XP
         </p>
+        <DueBadge due={quiz.due_date} done={!!attempt} className="mt-3" />
       </div>
 
       <div className="max-w-2xl">

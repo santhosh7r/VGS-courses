@@ -18,13 +18,13 @@ import type { EmailOtpType } from '@supabase/supabase-js'
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl
 
-  // An un-approved Google sign-up is rejected inside the handle_new_user DB
+  // An un-approved sign-up is rejected inside the handle_new_user DB
   // trigger; the provider surfaces that as a generic "Database error saving
   // new user". Translate it (and the raw trigger message) into guidance a
   // student can act on.
   const friendly = (raw: string) =>
     /EMAIL_NOT_APPROVED|allowlist|Database error saving new user/i.test(raw)
-      ? 'This email isn’t approved for 100x Hub yet. Ask your admin to add it, then sign in again.'
+      ? 'This email isn’t approved for Rethink Passion yet. Ask your admin to add it, then sign in again.'
       : raw
 
   const toError = (message: string) =>

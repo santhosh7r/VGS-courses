@@ -17,13 +17,15 @@ export default async function OnboardingPage() {
     .select('id')
     .eq('id', user.id)
     .maybeSingle()
-  if (admin) redirect('/admin')
+  if (admin) redirect('/company')
 
   const { data: student } = await supabase
     .from('students')
-    .select('full_name, avatar_url, onboarding_completed')
+    .select('full_name, avatar_url, onboarding_completed, must_change_password')
     .eq('id', user.id)
     .maybeSingle()
+
+  if (student?.must_change_password) redirect('/auth/change-password')
 
   if (student?.onboarding_completed) redirect('/dashboard')
 

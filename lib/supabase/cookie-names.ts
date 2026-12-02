@@ -1,14 +1,10 @@
 /**
- * Admin and student sessions are stored under SEPARATE cookie namespaces, so
- * signing in to one panel never overwrites the session of the other. The
- * namespace is chosen from the request path.
+ * One sign-in for everyone (students, staff and super admins), so the whole
+ * app uses a single Supabase auth cookie. Kept as a function so callers stay
+ * unchanged.
  */
-export const STUDENT_AUTH_COOKIE = 'sb-vgs-student'
-export const ADMIN_AUTH_COOKIE = 'sb-vgs-admin'
+export const AUTH_COOKIE = 'sb-rethink-session'
 
-/** Admin paths use the admin cookie; every other path uses the student cookie. */
-export function authCookieName(pathname: string): string {
-  const isAdminArea =
-    pathname.startsWith('/admin') || pathname.startsWith('/api/admin')
-  return isAdminArea ? ADMIN_AUTH_COOKIE : STUDENT_AUTH_COOKIE
+export function authCookieName(_pathname?: string): string {
+  return AUTH_COOKIE
 }

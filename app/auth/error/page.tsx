@@ -29,7 +29,7 @@ export default async function AuthErrorPage({
               <Link href="/auth/login">Back to Login</Link>
             </Button>
             <Button asChild variant="outline" className="w-full">
-              <Link href="/">Go Home</Link>
+              <Link href="/auth/login">Back to sign in</Link>
             </Button>
           </div>
         </CardContent>

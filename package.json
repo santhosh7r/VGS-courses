@@ -1,12 +1,15 @@
 {
-  "name": "my-project",
+  "name": "rethink-passion",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
+    "db:pull": "prisma db pull"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
@@ -67,8 +70,10 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "postcss": "^8.5",
+    "prisma": "7.10.1",
     "tailwindcss": "^4.2.0",
     "tw-animate-css": "1.3.3",
     "typescript": "5.7.3"
-  }
+  },
+  "packageManager": "pnpm@11.21.0"
 }

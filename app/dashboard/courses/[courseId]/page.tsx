@@ -8,6 +8,7 @@ import { CheckCircle, Clock, FileText, HelpCircle, Layers } from 'lucide-react'
 import LessonList from '@/components/dashboard/lesson-list'
 import ModuleAccordion from '@/components/dashboard/module-accordion'
 import CoursePlayground from '@/components/course-playground'
+import DueBadge from '@/components/due-badge'
 
 interface PageProps {
   params: Promise<{ courseId: string }>
@@ -29,11 +30,11 @@ export default async function CourseDetailPage({ params }: PageProps) {
       id, title, description, duration_weeks,
       modules ( id, title, order_index ),
       lessons (
-        id, title, description, is_published, order_index, module_id,
+        id, title, description, is_published, order_index, module_id, scheduled_at,
         lesson_resources ( id, title, resource_type, file_url )
       ),
       assignments ( id, title, description, due_date, is_published ),
-      quizzes ( id, title, description )
+      quizzes ( id, title, description, due_date )
     `
     )
     .eq('id', courseId)
@@ -109,7 +110,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
   return (
     <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground">{course.title}</h1>
+        <h1 className="font-display text-[34px] leading-[1.05] tracking-[-0.015em] text-foreground sm:text-[42px]">{course.title}</h1>
         <p className="text-muted-foreground mt-2">{course.description}</p>
       </div>
 
@@ -183,6 +184,11 @@ export default async function CourseDetailPage({ params }: PageProps) {
                       <CardDescription className="line-clamp-2">
                         {assignment.description}
                       </CardDescription>
+                      <DueBadge
+                        due={assignment.due_date}
+                        done={!!sub && sub.status !== 'rejected'}
+                        className="mt-1"
+                      />
                     </CardHeader>
                     <CardContent className="space-y-3">
                       {sub?.status === 'approved' && sub.points_earned != null && (
@@ -221,6 +227,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
                       <CardDescription className="line-clamp-2">
                         {quiz.description}
                       </CardDescription>
+                      <DueBadge due={quiz.due_date} done={!!done} className="mt-1" />
                     </CardHeader>
                     <CardContent className="space-y-3">
                       {done ? (

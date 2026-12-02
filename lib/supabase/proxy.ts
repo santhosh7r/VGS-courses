@@ -70,24 +70,22 @@ export async function updateSession(request: NextRequest) {
     return response
   }
 
+
   // Unauthenticated users may not access the dashboard.
   if (!user && pathname.startsWith('/dashboard')) {
     return redirectTo('/auth/login')
   }
 
-  // Unauthenticated users may not access the admin panel.
-  // (/admin/login is public; the role check lives in the admin layout.)
-  if (!user && pathname.startsWith('/admin') && pathname !== '/admin/login') {
-    return redirectTo('/admin/login')
+  // Unauthenticated users may not access the company panel. There is one
+  // sign-in page for everyone; the panel layout checks the role.
+  if (!user && pathname.startsWith('/company')) {
+    return redirectTo('/auth/login')
   }
 
   // Signed-in users must never sit on a login screen — not even after a
   // Back-button navigation or a refresh. Send them straight into their panel.
-  if (user && (pathname === '/auth/login' || pathname === '/auth/sign-up')) {
+  if (user && pathname === '/auth/login') {
     return redirectTo('/dashboard')
-  }
-  if (user && pathname === '/admin/login') {
-    return redirectTo('/admin')
   }
 
   // IMPORTANT: return supabaseResponse unchanged so its cookies are preserved.

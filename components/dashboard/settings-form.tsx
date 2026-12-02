@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Textarea } from '@/components/ui/textarea'
 import AvatarPicker from '@/components/avatar-picker'
 
@@ -99,7 +100,7 @@ export default function SettingsForm({
         <Card>
           <CardHeader>
             <CardTitle>Profile</CardTitle>
-            <CardDescription>How you appear across 100x Hub</CardDescription>
+            <CardDescription>How you appear across Rethink Passion</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <AvatarPicker
@@ -213,8 +214,7 @@ export default function SettingsForm({
           <CardContent className="space-y-5">
             <div>
               <label className="text-sm font-medium mb-1.5 block">New password</label>
-              <Input
-                type="password"
+              <PasswordInput
                 value={pwd.next}
                 onChange={(e) => setPwd((p) => ({ ...p, next: e.target.value }))}
                 placeholder="At least 8 characters"
@@ -222,8 +222,7 @@ export default function SettingsForm({
             </div>
             <div>
               <label className="text-sm font-medium mb-1.5 block">Confirm new password</label>
-              <Input
-                type="password"
+              <PasswordInput
                 value={pwd.confirm}
                 onChange={(e) => setPwd((p) => ({ ...p, confirm: e.target.value }))}
               />

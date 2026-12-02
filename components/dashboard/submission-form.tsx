@@ -127,7 +127,7 @@ export default function SubmissionForm({
       ? 'Share your solution as written notes and/or a link.'
       : mode === 'resubmit'
         ? 'Address the feedback above and resubmit for review.'
-        : 'You can keep editing until an admin reviews it.'
+        : 'You can keep editing until a mentor reviews it.'
   const submitLabel = loading
     ? mode === 'new'
       ? 'Submitting…'

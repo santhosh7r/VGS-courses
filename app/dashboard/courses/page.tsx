@@ -36,7 +36,7 @@ export default async function CoursesPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground">My Course</h1>
+        <h1 className="font-display text-[34px] leading-[1.05] tracking-[-0.015em] text-foreground sm:text-[42px]">My Course</h1>
         <p className="text-muted-foreground mt-2">The course you are enrolled in</p>
       </div>
 

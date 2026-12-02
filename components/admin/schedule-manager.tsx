@@ -1,221 +1,118 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { DateTimePicker } from '@/components/ui/datetime-picker'
-import { formatISTWeekdayDateTime, fromISTDateTimeLocalInput } from '@/lib/date-utils'
-import { cn } from '@/lib/utils'
-import { Trash, CalendarClock, GraduationCap, ClipboardList, Video } from 'lucide-react'
+import EmptyState from '@/components/empty-state'
+import ScheduleEventDialog, { eventTypeMeta, type ScheduledEvent } from '@/components/admin/schedule-event-dialog'
+import { formatISTTime, formatISTWeekdayDateTime } from '@/lib/date-utils'
+import { CalendarClock, Trash2 } from 'lucide-react'
 
-interface Event {
-  id: string
-  title: string
-  description: string | null
-  event_type: string
-  starts_at: string
-  ends_at: string | null
-}
-
-const TYPES = [
-  { value: 'class', label: 'Class', icon: GraduationCap },
-  { value: 'task', label: 'Task', icon: ClipboardList },
-  { value: 'session', label: 'Live Session', icon: Video },
-]
-
-const typeMeta = (t: string) => TYPES.find((x) => x.value === t) || TYPES[0]
-
-/** Admin manages a course's upcoming classes, live sessions and tasks. */
+/** Course → Schedule tab: button + dialog to add, list of upcoming / past items. */
 export default function ScheduleManager({
   courseId,
   events: initial,
 }: {
   courseId: string
-  events: Event[]
+  events: ScheduledEvent[]
 }) {
-  const supabase = createClient()
   const router = useRouter()
   const [events, setEvents] = useState(initial)
-  const [form, setForm] = useState({
-    title: '',
-    description: '',
-    event_type: 'class',
-    starts_at: '',
-    ends_at: '',
-  })
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  // Bumped after a successful add to remount (and clear) the date/time pickers.
-  const [formKey, setFormKey] = useState(0)
+  const now = Date.now()
 
-  const add = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    if (!form.title.trim() || !form.starts_at) {
-      setError('Add a title and a start date/time.')
-      return
+  const { upcoming, past } = useMemo(() => {
+    const sorted = [...events].sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+    return {
+      upcoming: sorted.filter((e) => new Date(e.ends_at ?? e.starts_at).getTime() >= now),
+      past: sorted.filter((e) => new Date(e.ends_at ?? e.starts_at).getTime() < now).reverse(),
     }
-    setBusy(true)
-    const { data: { user } } = await supabase.auth.getUser()
-    const { data, error: insertError } = await supabase
-      .from('calendar_events')
-      .insert({
-        course_id: courseId,
-        owner_student_id: null,
-        created_by: user?.id ?? null,
-        title: form.title.trim(),
-        description: form.description || null,
-        event_type: form.event_type,
-        starts_at: fromISTDateTimeLocalInput(form.starts_at),
-        ends_at: form.ends_at ? fromISTDateTimeLocalInput(form.ends_at) : null,
-      })
-      .select()
-      .single()
-    setBusy(false)
-    if (insertError) {
-      setError(insertError.message)
-      return
-    }
-    if (data) {
-      setEvents((xs) => [...xs, data].sort((a, b) => a.starts_at.localeCompare(b.starts_at)))
-      setForm({ title: '', description: '', event_type: 'class', starts_at: '', ends_at: '' })
-      setFormKey((k) => k + 1)
-      router.refresh()
-    }
-  }
+  }, [events, now])
 
   const remove = async (id: string) => {
     if (!confirm('Delete this scheduled item?')) return
-    await supabase.from('calendar_events').delete().eq('id', id)
+    await createClient().from('calendar_events').delete().eq('id', id)
     setEvents((xs) => xs.filter((e) => e.id !== id))
     router.refresh()
   }
 
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Add to Schedule</CardTitle>
-          <CardDescription>
-            Classes, live sessions and tasks here appear on every student&apos;s calendar.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={add} className="space-y-4">
-            <div>
-              <label className="text-sm font-medium mb-1.5 block">Type</label>
-              <div className="grid grid-cols-3 gap-2">
-                {TYPES.map((t) => (
-                  <button
-                    key={t.value}
-                    type="button"
-                    onClick={() => setForm((f) => ({ ...f, event_type: t.value }))}
-                    className={cn(
-                      'flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-medium transition-all',
-                      form.event_type === t.value
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border hover:border-primary/40',
-                    )}
-                  >
-                    <t.icon className="h-4 w-4" />
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1.5 block">Title / Topic</label>
-              <Input
-                value={form.title}
-                onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                placeholder="e.g. Live class: React Hooks deep dive"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1.5 block">Details (optional)</label>
-              <Textarea
-                value={form.description}
-                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                placeholder="What this session covers, prep work, meeting link…"
-                className="min-h-20"
-              />
-            </div>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium mb-1.5 block">Starts</label>
-                <DateTimePicker
-                  key={`starts-${formKey}`}
-                  value={form.starts_at}
-                  onChange={(v) => setForm((f) => ({ ...f, starts_at: v }))}
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1.5 block">Ends (optional)</label>
-                <DateTimePicker
-                  key={`ends-${formKey}`}
-                  value={form.ends_at}
-                  onChange={(v) => setForm((f) => ({ ...f, ends_at: v }))}
-                />
-              </div>
-            </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" disabled={busy}>
-              {busy ? 'Adding…' : 'Add to Schedule'}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+  const Row = ({ ev, muted = false }: { ev: ScheduledEvent; muted?: boolean }) => {
+    const m = eventTypeMeta(ev.event_type)
+    return (
+      <li className="flex items-center gap-4 px-4 py-3 sm:px-5">
+        <span
+          className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${muted ? 'bg-muted text-muted-foreground' : 'bg-primary-tint text-primary'}`}
+        >
+          <m.icon className="h-[18px] w-[18px]" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className={`truncate text-sm font-medium ${muted ? 'text-muted-foreground' : ''}`}>{ev.title}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {m.label} · {formatISTWeekdayDateTime(ev.starts_at)}
+            {ev.ends_at ? ` – ${formatISTTime(ev.ends_at)}` : ''}
+          </p>
+          {ev.description && <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{ev.description}</p>}
+        </div>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={() => remove(ev.id)}
+          aria-label={`Delete ${ev.title}`}
+          className="text-muted-foreground hover:text-destructive"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </li>
+    )
+  }
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Scheduled Items ({events.length})</CardTitle>
-          <CardDescription>Upcoming classes, sessions and tasks for this course</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {events.length > 0 ? (
-            <div className="space-y-2">
-              {events.map((ev) => {
-                const m = typeMeta(ev.event_type)
-                return (
-                  <div
-                    key={ev.id}
-                    className="flex items-start justify-between gap-3 rounded-lg border border-border p-3"
-                  >
-                    <div className="flex gap-3 min-w-0">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                        <m.icon className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-medium text-sm truncate">{ev.title}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {formatISTWeekdayDateTime(ev.starts_at)}
-                        </p>
-                        {ev.description && (
-                          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-                            {ev.description}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <Button variant="ghost" size="sm" onClick={() => remove(ev.id)} title="Delete">
-                      <Trash className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="py-10 text-center">
-              <CalendarClock className="mx-auto mb-2 h-8 w-8 text-muted-foreground/40" />
-              <p className="text-sm text-muted-foreground">Nothing scheduled yet.</p>
-            </div>
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          {upcoming.length} upcoming · {past.length} past · shown on every student&apos;s calendar
+        </p>
+        <ScheduleEventDialog
+          courseId={courseId}
+          onCreated={(ev) => setEvents((xs) => [...xs, ev])}
+          className="shrink-0"
+        />
+      </div>
+
+      {events.length === 0 ? (
+        <EmptyState
+          icon={CalendarClock}
+          title="Nothing scheduled yet"
+          description="Add classes, live sessions and tasks. They appear on every student's calendar for this course."
+        />
+      ) : (
+        <>
+          <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-premium">
+            <h3 className="border-b border-border px-4 py-3 text-sm font-semibold sm:px-5">Upcoming</h3>
+            {upcoming.length ? (
+              <ul className="divide-y divide-border">
+                {upcoming.map((ev) => (
+                  <Row key={ev.id} ev={ev} />
+                ))}
+              </ul>
+            ) : (
+              <p className="px-5 py-6 text-sm text-muted-foreground">No upcoming items.</p>
+            )}
+          </section>
+          {past.length > 0 && (
+            <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-premium">
+              <h3 className="border-b border-border px-4 py-3 text-sm font-semibold text-muted-foreground sm:px-5">
+                Past
+              </h3>
+              <ul className="divide-y divide-border">
+                {past.map((ev) => (
+                  <Row key={ev.id} ev={ev} muted />
+                ))}
+              </ul>
+            </section>
           )}
-        </CardContent>
-      </Card>
+        </>
+      )}
     </div>
   )
 }

@@ -1,25 +1,30 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono, Fraunces } from 'next/font/google'
+import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import './globals.css'
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces' })
+// Editorial serif (with true italics) for display headings.
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-instrument-serif',
+})
 
 export const metadata: Metadata = {
-  title: '100x Hub — Learning Platform by Velozity Global Solutions',
+  title: 'Rethink Passion — Learn AI by doing',
   description:
-    'Become job-ready with execution-first courses on 100x Hub — the learning platform by Velozity Global Solutions. Structured curriculum, real projects and mentor feedback.',
+    'Rethink Passion is a day-by-day AI programme: prompt engineering, agentic AI and everyday automation through short lessons, live practice and mentor feedback. By Velozity Global Solutions.',
   generator: 'Velozity Global Solutions',
   icons: {
     icon: [
-      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/brand/icon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/brand/icon-256.png', sizes: '256x256', type: 'image/png' },
     ],
-    apple: '/apple-icon.png',
+    apple: '/brand/apple-icon.png',
   },
 }
 
@@ -32,12 +37,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`scroll-smooth ${geistSans.variable} ${geistMono.variable} ${fraunces.variable}`}
+      className={`scroll-smooth ${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
     >
       <body className="font-sans antialiased bg-background">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange
         >

@@ -24,7 +24,7 @@ export default async function LeaderboardPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
+        <h1 className="font-display text-[34px] leading-[1.05] tracking-[-0.015em] text-foreground sm:text-[42px] flex items-center gap-2">
           <Trophy className="w-7 h-7 text-yellow-500" />
           Leaderboard
         </h1>
@@ -58,7 +58,7 @@ export default async function LeaderboardPage() {
                             : i === 1
                               ? 'bg-slate-400/20 text-slate-500'
                               : i === 2
-                                ? 'bg-orange-500/20 text-orange-600'
+                                ? 'bg-primary/20 text-primary'
                                 : 'bg-muted text-muted-foreground'
                         }`}
                       >
@@ -70,7 +70,7 @@ export default async function LeaderboardPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-4 text-sm">
-                      <span className="flex items-center gap-1 text-orange-500">
+                      <span className="flex items-center gap-1 text-primary">
                         <Flame className="w-4 h-4" />
                         {r.streak}d
                       </span>
@@ -92,7 +92,7 @@ export default async function LeaderboardPage() {
             <CardDescription>
               {course
                 ? 'Earn XP by completing lessons and assignments to climb the leaderboard.'
-                : 'Once an admin assigns you to a course, the leaderboard will appear here.'}
+                : 'Once you are assigned to a course, the leaderboard will appear here.'}
             </CardDescription>
           </CardHeader>
         </Card>

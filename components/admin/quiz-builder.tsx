@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Plus, Trash, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
+import { fromISTDateTimeLocalInput, toISTDateTimeLocalInput } from '@/lib/date-utils'
 
 interface Question {
   question: string
@@ -22,6 +23,7 @@ interface QuizData {
   description: string | null
   xp_reward: number
   is_published: boolean
+  due_date?: string | null
   questions: Question[]
 }
 
@@ -43,6 +45,7 @@ export default function QuizBuilder({
   const [description, setDescription] = useState(quiz?.description ?? '')
   const [xpReward, setXpReward] = useState(String(quiz?.xp_reward ?? 20))
   const [isPublished, setIsPublished] = useState(quiz?.is_published ?? false)
+  const [dueDate, setDueDate] = useState(toISTDateTimeLocalInput(quiz?.due_date))
   const [questions, setQuestions] = useState<Question[]>(
     quiz?.questions?.length ? quiz.questions : [blankQuestion()]
   )
@@ -103,6 +106,8 @@ export default function QuizBuilder({
       description: description || null,
       xp_reward: parseInt(xpReward) || 0,
       is_published: isPublished,
+      // Reminder only — students can still take the quiz after this date.
+      due_date: fromISTDateTimeLocalInput(dueDate),
       questions: cleaned,
     }
 
@@ -115,21 +120,21 @@ export default function QuizBuilder({
       setError(saveError.message)
       return
     }
-    router.push(`/admin/courses/${courseId}`)
+    router.push(`/company/courses/${courseId}`)
     router.refresh()
   }
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
-      <Button asChild variant="ghost" className="mb-4 sm:mb-6">
-        <Link href={`/admin/courses/${courseId}`}>
+      <Button asChild variant="ghost" data-page-back="" className="mb-4 sm:mb-6">
+        <Link data-page-back="" href={`/company/courses/${courseId}`}>
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Course
         </Link>
       </Button>
 
       <div className="mb-6 sm:mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+        <h1 className="font-display text-[34px] leading-[1.05] tracking-[-0.015em] text-foreground sm:text-[42px]">
           {isEdit ? 'Edit Quiz' : 'Create Quiz'}
         </h1>
         <p className="text-muted-foreground mt-1 sm:mt-2 text-sm sm:text-base">
@@ -155,14 +160,31 @@ export default function QuizBuilder({
                 className="min-h-20"
               />
             </div>
-            <div className="max-w-xs">
-              <label className="text-sm font-medium mb-2 block">XP Reward (full score)</label>
-              <Input
-                type="number"
-                min="0"
-                value={xpReward}
-                onChange={(e) => setXpReward(e.target.value)}
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="quiz-xp" className="text-sm font-medium mb-2 block">XP Reward (full score)</label>
+                <Input
+                  id="quiz-xp"
+                  type="number"
+                  min="0"
+                  value={xpReward}
+                  onChange={(e) => setXpReward(e.target.value)}
+                />
+              </div>
+              <div>
+                <label htmlFor="quiz-due" className="text-sm font-medium mb-2 block">
+                  Due date <span className="font-normal text-muted-foreground">(optional)</span>
+                </label>
+                <Input
+                  id="quiz-due"
+                  type="datetime-local"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                />
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Shown to students as a reminder. The quiz stays open after it.
+                </p>
+              </div>
             </div>
             <label className="flex items-center gap-2 text-sm font-medium">
               <input
@@ -246,7 +268,7 @@ export default function QuizBuilder({
             {busy ? 'Saving…' : isEdit ? 'Save Quiz' : 'Create Quiz'}
           </Button>
           <Button variant="outline" asChild>
-            <Link href={`/admin/courses/${courseId}`}>Cancel</Link>
+            <Link href={`/company/courses/${courseId}`}>Cancel</Link>
           </Button>
         </div>
       </div>

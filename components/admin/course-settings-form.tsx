@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import DeleteCourseDialog from '@/components/admin/delete-course-dialog'
 
 /**
  * Edit / delete a course. Deleting a course also removes its lessons and
@@ -14,8 +15,11 @@ import { Textarea } from '@/components/ui/textarea'
  */
 export default function CourseSettingsForm({
   course,
+  canDelete = true,
 }: {
   course: { id: string; title: string; description: string | null; duration_weeks: number }
+  /** Only super admins may delete a course; staff only edit details. */
+  canDelete?: boolean
 }) {
   const supabase = createClient()
   const router = useRouter()
@@ -25,7 +29,6 @@ export default function CourseSettingsForm({
     durationWeeks: String(course.duration_weeks),
   })
   const [saving, setSaving] = useState(false)
-  const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
 
@@ -59,35 +62,6 @@ export default function CourseSettingsForm({
       router.refresh()
     } finally {
       setSaving(false)
-    }
-  }
-
-  const handleDelete = async () => {
-    if (
-      !confirm(
-        'Delete this course? Its lessons and assignments will be deleted and any students on it will be unassigned. This cannot be undone.'
-      )
-    ) {
-      return
-    }
-    setError(null)
-    setDeleting(true)
-    try {
-      const { error: deleteError } = await supabase
-        .from('courses')
-        .delete()
-        .eq('id', course.id)
-
-      if (deleteError) {
-        setError(deleteError.message)
-        setDeleting(false)
-        return
-      }
-      router.push('/admin')
-      router.refresh()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred')
-      setDeleting(false)
     }
   }
 
@@ -149,17 +123,24 @@ export default function CourseSettingsForm({
         </CardContent>
       </Card>
 
+      {!canDelete && (
+        <p className="rounded-xl border border-border bg-surface px-4 py-3 text-sm text-muted-foreground">
+          Only the super admin can delete a course, including courses you created. Ask them if this
+          course should be removed.
+        </p>
+      )}
+
+      {canDelete && (
       <Card className="border-destructive/40">
         <CardHeader>
           <CardTitle className="text-destructive">Danger Zone</CardTitle>
           <CardDescription>Permanently delete this course and all its content</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
-            {deleting ? 'Deleting...' : 'Delete Course'}
-          </Button>
+          <DeleteCourseDialog course={{ id: course.id, title: course.title }} redirectTo="/company/courses" />
         </CardContent>
       </Card>
+      )}
     </div>
   )
 }

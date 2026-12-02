@@ -1,76 +1,88 @@
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import ThemeToggle from '@/components/theme-toggle'
+import BrandLogo, { Spark } from '@/components/brand-logo'
+import { cn } from '@/lib/utils'
 import {
   ArrowRight,
-  BrainCircuit,
+  ArrowUpRight,
+  BookOpen,
+  Briefcase,
   CalendarDays,
   CheckCircle2,
-  Cloud,
-  Code2,
   Compass,
+  Gauge,
   GraduationCap,
-  Layers,
+  ListChecks,
+  Play,
   MessageSquare,
-  Palette,
-  Quote,
-  Rocket,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Target,
+  Radio,
+  Send,
   Trophy,
-  Users,
-  Zap,
 } from 'lucide-react'
 
 /* ============================================================================
-   Landing page for the 100x Hub learning platform by Velozity Global Solutions.
-   Public marketing page only. No admin entry points are surfaced here.
+   Rethink Passion — public landing page.
+   Minimal, editorial layout: white surfaces, serif display type with italic
+   accents, pill controls, soft floating cards and a single red accent.
+   Every claim on this page maps to a feature that exists in the platform.
    ========================================================================== */
 
-const courses = [
+const CONTAINER = 'mx-auto w-full max-w-6xl px-5 sm:px-8'
+
+const PILL =
+  'group inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+const PILL_RED = cn(PILL, 'bg-primary text-primary-foreground shadow-[0_8px_24px_-8px_rgb(237_28_36/0.55)] hover:bg-primary-hover')
+const PILL_DARK = cn(PILL, 'bg-foreground text-background hover:bg-foreground/85')
+const PILL_LIGHT = cn(PILL, 'border border-border bg-card text-foreground shadow-premium hover:border-foreground/20')
+
+/* ---------- Content ---------- */
+
+const navLinks = [
+  { href: '#features', label: 'Features' },
+  { href: '#how', label: 'How it works' },
+  { href: '#learn', label: "What you'll learn" },
+  { href: '#faq', label: 'FAQ' },
+]
+
+const steps = [
+  { icon: BookOpen, title: 'Learn', text: 'A short, focused lesson introduces one idea each day.' },
+  { icon: Radio, title: 'Practise', text: 'Mentors push live tasks during class. You try it right away.' },
+  { icon: Send, title: 'Submit', text: 'Hand in a real assignment that puts the idea to work.' },
+  { icon: Trophy, title: 'Level up', text: 'Get feedback, earn XP and watch your score climb.' },
+]
+
+/* Skills for the "What you'll learn" section */
+const skills: { title: string; text: string; tags: string[]; flow?: boolean }[] = [
   {
-    icon: Code2,
-    title: 'Web Development',
-    description:
-      'Build modern, responsive websites and full-stack web applications from the ground up.',
+    title: 'Prompt engineering',
+    text: 'Write prompts that get reliable, high-quality answers the first time, using roles, context, examples and clear output formats.',
+    tags: ['Role', 'Context', 'Task', 'Examples', 'Format'],
   },
   {
-    icon: BrainCircuit,
-    title: 'Data Science & AI',
-    description:
-      'Work with data, statistics and machine learning to turn raw information into insight.',
+    title: 'Agentic AI',
+    text: 'Understand how AI agents break a goal into steps, use tools and check their own work, then design simple agent workflows of your own.',
+    tags: ['Goal', 'Plan', 'Use tools', 'Act', 'Check'],
+    flow: true,
   },
   {
-    icon: Cloud,
-    title: 'Cloud & DevOps',
-    description:
-      'Deploy, automate and scale applications with modern cloud and DevOps practices.',
+    title: 'Automate boring work',
+    text: 'Turn repetitive tasks into repeatable AI workflows and get hours back every week.',
+    tags: ['Status reports', 'Inbox triage', 'Meeting notes', 'Spreadsheets'],
   },
   {
-    icon: Target,
-    title: 'Programming & DSA',
-    description:
-      'Strengthen core programming, data structures and algorithms for real-world problem solving.',
+    title: 'AI for research & writing',
+    text: 'Use AI as a research partner and editor to summarise, analyse, draft and refine with confidence.',
+    tags: ['Summarise', 'Analyse', 'Draft', 'Refine'],
   },
   {
-    icon: Palette,
-    title: 'UI/UX Design',
-    description:
-      'Design intuitive, user-friendly digital products with research-driven design thinking.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Cybersecurity',
-    description:
-      'Learn the fundamentals of securing systems, networks and applications.',
+    title: 'AI in your day-to-day',
+    text: 'Build simple habits that bring AI into planning, learning and everyday decisions.',
+    tags: ['Plan your week', 'Learn any topic', 'Better emails', 'Decisions'],
   },
 ]
 
@@ -78,695 +90,518 @@ const audiences = [
   {
     icon: GraduationCap,
     title: 'Students',
-    description:
-      'Build real, job-ready skills alongside your studies and graduate already ahead of the curve.',
+    text: 'Graduate with the practical AI skills employers now expect, backed by graded work.',
   },
   {
-    icon: Rocket,
+    icon: Briefcase,
     title: 'Working professionals',
-    description:
-      'Sharpen your current skill set or move into a new role with flexible, practical learning.',
+    text: 'Hand the repetitive, boring parts of your job to AI and spend your time on work that matters.',
   },
   {
     icon: Compass,
-    title: 'Career switchers & beginners',
-    description:
-      'Start from zero with a clear, structured path that takes you all the way to hired.',
-  },
-]
-
-const features = [
-  {
-    icon: Rocket,
-    title: 'Execution-first curriculum',
-    description:
-      'Every module is built around doing the work, not just watching. You learn by building things that matter.',
-  },
-  {
-    icon: Layers,
-    title: 'Structured, focused tracks',
-    description:
-      'One course at a time, organised into clear modules and lessons so you always know what comes next.',
-  },
-  {
-    icon: MessageSquare,
-    title: 'Real mentor feedback',
-    description:
-      'Submit assignments and get graded reviews from mentors, with actionable feedback on every project.',
-  },
-  {
-    icon: Trophy,
-    title: 'XP, streaks & leaderboards',
-    description:
-      'Stay motivated with points, daily streaks, achievement badges and a course-wide leaderboard.',
-  },
-  {
-    icon: CalendarDays,
-    title: 'A weekly learning rhythm',
-    description:
-      'A built-in calendar and schedule keeps your sessions, deadlines and milestones on track.',
-  },
-  {
-    icon: GraduationCap,
-    title: 'Industry-ready outcomes',
-    description:
-      'Quizzes, capstone projects and a portfolio of real work that proves your skills to employers.',
-  },
-]
-
-const steps = [
-  {
-    number: '01',
-    title: 'Create your account',
-    description:
-      'Sign up in seconds and complete a quick onboarding so we understand your goals and experience.',
-  },
-  {
-    number: '02',
-    title: 'Get your course track',
-    description:
-      'You are matched to a focused course track with curated modules, lessons and projects.',
-  },
-  {
-    number: '03',
-    title: 'Learn, build & submit',
-    description:
-      'Work through lessons, take quizzes and submit real assignments at a pace that fits your week.',
-  },
-  {
-    number: '04',
-    title: 'Get feedback & level up',
-    description:
-      'Receive mentor-graded feedback, earn XP, climb the leaderboard and grow into a job-ready professional.',
-  },
-]
-
-const outcomes = [
-  'Curated, mentor-designed course modules',
-  'Hands-on assignments graded with real feedback',
-  'Interactive quizzes that reinforce every lesson',
-  'Downloadable resources, code and reference material',
-  'Progress tracking with XP, streaks and badges',
-  'A personal calendar for sessions and deadlines',
-]
-
-const stats = [
-  { value: 'All levels', label: 'From beginner to pro' },
-  { value: '1:1', label: 'Mentor feedback & grading' },
-  { value: 'Hands-on', label: 'Real-world projects' },
-  { value: 'Self-paced', label: 'Learn on your schedule' },
-]
-
-const testimonials = [
-  {
-    quote:
-      'The execution-first approach changed everything. I was building real projects from week one and the mentor feedback made every submission better than the last.',
-    name: 'Aarav Sharma',
-    role: 'Full-Stack Developer',
-  },
-  {
-    quote:
-      'Having one focused course instead of a hundred scattered tutorials kept me consistent. The streaks and leaderboard genuinely kept me coming back daily.',
-    name: 'Priya Nair',
-    role: 'Data Analyst',
-  },
-  {
-    quote:
-      'Velozity Global Solutions gave me structure, accountability and a portfolio. I went from unsure to confident in my interviews.',
-    name: 'Rahul Verma',
-    role: 'Cloud Engineer',
+    title: 'Beginners',
+    text: 'No background needed. The programme starts with the foundations and builds daily.',
   },
 ]
 
 const faqs = [
   {
-    question: 'Do I need prior experience to join?',
-    answer:
-      'No. Our tracks are built to take you from the fundamentals all the way to advanced, job-ready skills. Each course clearly indicates its starting level so you can pick what fits you.',
+    q: 'What exactly will I learn?',
+    a: 'Prompt engineering from first principles, how to use AI for research, writing and analysis, how agentic AI systems plan and use tools, and how to automate the repetitive parts of your day-to-day work.',
   },
   {
-    question: 'How are the courses structured?',
-    answer:
-      'Every course is organised into modules and lessons with resources, quizzes and assignments. You progress through one focused course at a time so you always know exactly what to work on next.',
+    q: 'What is agentic AI, and will I work with it?',
+    a: 'Agentic AI goes beyond answering a single prompt: an agent breaks a goal into steps, uses tools and checks its own work. You learn how agents work and how to design simple agent workflows for real tasks.',
   },
   {
-    question: 'How does mentor feedback work?',
-    answer:
-      'You submit assignments directly on the platform. Mentors review your work, grade it and leave detailed written feedback so you can improve with every submission.',
+    q: 'Do I need a technical background?',
+    a: 'No. The programme starts with the foundations of AI and prompting, and every day builds on the last. If you can write an email, you can start here.',
   },
   {
-    question: 'How much time should I commit each week?',
-    answer:
-      'Most learners dedicate a few focused hours each week. During onboarding you set a daily goal and weekly commitment, and the built-in calendar helps you stay on track.',
+    q: 'How is the programme structured?',
+    a: 'It is organised into day-by-day modules. Each day has a short lesson with resources, and most include a quiz or a hands-on assignment so you practise immediately.',
   },
   {
-    question: 'Will I have something to show at the end?',
-    answer:
-      'Yes. You finish with completed projects, quiz results and a track record of graded work: a portfolio that demonstrates real, applied skills to employers.',
+    q: 'What happens during live sessions?',
+    a: 'Each course has a live playground. During class, mentors post tasks and announcements in real time and you respond right inside the platform.',
   },
   {
-    question: 'How do I get started?',
-    answer:
-      'Create a free account, complete the short onboarding and you will be set up with your course track. You can begin learning right away.',
+    q: 'How does mentor feedback work?',
+    a: 'You submit assignments on the platform. A mentor reviews each submission, approves it or asks for changes, and leaves written feedback.',
+  },
+  {
+    q: 'What is the Execution Score?',
+    a: 'A 0–100 measure of how consistently you execute. It combines lessons completed, assignments approved and your learning streak.',
+  },
+  {
+    q: 'How do I get access?',
+    a: 'Access is invite-only. Once your admin approves your email address, sign in with your email and password.',
   },
 ]
 
-function Logo() {
-  return (
-    <div className="flex items-center gap-2.5">
-      <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-premium">
-        <Zap className="h-5 w-5 fill-current" />
-      </div>
-      <span className="font-display text-xl font-semibold tracking-tight text-foreground">
-        100x Hub
-      </span>
-    </div>
-  )
-}
+/* ============================================================================ */
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background">
-      {/* ===================== Navigation ===================== */}
-      <header className="sticky top-0 z-50 border-b border-border/70 glass">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <Link href="/" aria-label="100x Hub home">
-            <Logo />
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
+      {/* ===================== Header ===================== */}
+      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg">
+        <nav className={cn(CONTAINER, 'grid h-[72px] grid-cols-[1fr_auto] items-center md:grid-cols-[1fr_auto_1fr]')}>
+          <Link href="/" aria-label="Rethink Passion home" className="justify-self-start">
+            <BrandLogo variant="wordmark" className="h-6 sm:h-7" />
           </Link>
 
-          <div className="hidden items-center gap-8 md:flex">
-            <a
-              href="#courses"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Courses
-            </a>
-            <a
-              href="#why"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Why 100x Hub
-            </a>
-            <a
-              href="#how"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              How it works
-            </a>
-            <a
-              href="#about"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              About
-            </a>
-            <a
-              href="#faq"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              FAQ
-            </a>
+          <div className="hidden items-center rounded-full border border-border bg-card/80 p-1 shadow-premium md:flex">
+            {navLinks.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                className="rounded-full px-4 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                {l.label}
+              </a>
+            ))}
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <ThemeToggle />
-            <Button asChild>
-              <Link href="/auth/login">
-                Sign In
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
+          <div className="justify-self-end">
+            <a href="/auth/login" className={cn(PILL_DARK, 'h-9 px-4 sm:h-10')}>
+              Sign in
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
           </div>
         </nav>
       </header>
 
-      {/* ===================== Hero ===================== */}
-      <section className="relative overflow-hidden">
-        {/* Ambient glow + grid backdrop */}
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute left-1/2 top-[-12%] h-[480px] w-[820px] -translate-x-1/2 rounded-full bg-primary/25 blur-[130px]" />
+      {/* ===================== Hero (Mindly-style, fits one screen) ===================== */}
+      <section className="relative overflow-hidden lg:h-[calc(100svh-72px)] lg:max-h-[880px] lg:min-h-[660px]">
+        <div className={cn(CONTAINER, 'relative h-full pt-10 sm:pt-14 lg:pt-[clamp(2rem,6vh,4.5rem)]')}>
+          {/* Connector curves: side cards → orbit cards. Bottom-anchored fixed geometry (xl only). */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1088 320"
+            className="pointer-events-none absolute bottom-0 left-1/2 hidden h-[320px] w-[1088px] -translate-x-1/2 text-border xl:block"
+            fill="none"
+          >
+            <path d="M140 22 C 140 160, 230 222, 330 222" stroke="currentColor" strokeWidth="1.25" />
+            <circle cx="330" cy="222" r="3.5" fill="currentColor" />
+            <path d="M948 152 C 948 212, 880 234, 768 234" stroke="currentColor" strokeWidth="1.25" />
+            <circle cx="768" cy="234" r="3.5" fill="currentColor" />
+          </svg>
+
+          {/* Rotating badge */}
+          <div className="absolute right-12 top-10 hidden xl:block" aria-hidden="true">
+            <RotatingBadge />
+          </div>
+
+          {/* Left floating card */}
           <div
-            className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_50%_0%,black,transparent_72%)]"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0)',
-              backgroundSize: '38px 38px',
-            }}
-          />
-        </div>
-
-        <div className="mx-auto max-w-7xl px-4 pb-20 pt-20 text-center sm:px-6 lg:px-8 lg:pt-28">
-          <div className="animate-fade-rise">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-medium text-muted-foreground shadow-premium">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
-              The learning platform by Velozity Global Solutions
+            aria-hidden="true"
+            className="animate-float absolute bottom-[300px] left-8 hidden w-[13.5rem] -rotate-[4deg] rounded-[28px] border border-border bg-card p-6 shadow-float xl:block"
+          >
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary-tint text-primary">
+              <Spark className="h-4 w-4" />
             </span>
+            <p className="mt-5 text-[17px] font-medium leading-snug tracking-[-0.01em]">
+              Turn lessons
+              <br />
+              into progress.
+            </p>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">Learn, practise, submit.</p>
+          </div>
 
-            <h1 className="mx-auto mt-7 max-w-4xl font-display text-4xl font-semibold leading-[1.08] tracking-tight text-foreground text-balance sm:text-5xl lg:text-6xl">
-              Become job-ready with{' '}
-              <span className="relative whitespace-nowrap text-primary">
-                execution-first
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 320 16"
-                  className="absolute -bottom-1.5 left-0 h-3 w-full text-primary/40"
-                  preserveAspectRatio="none"
+          {/* Right floating card */}
+          <div
+            aria-hidden="true"
+            className="animate-float-delayed absolute bottom-[170px] right-8 hidden w-[13.5rem] rotate-[4deg] rounded-[28px] border border-border bg-card p-6 shadow-float xl:block"
+          >
+            <div className="flex -space-x-2">
+              {['MR', 'AK', 'SP'].map((i, n) => (
+                <span
+                  key={i}
+                  className={cn(
+                    'grid h-9 w-9 place-items-center rounded-full border-2 border-card text-[10px] font-semibold',
+                    n === 0 ? 'bg-foreground text-background' : n === 1 ? 'bg-primary text-white' : 'bg-muted text-foreground',
+                  )}
                 >
-                  <path
-                    d="M2 12 C 80 4, 240 4, 318 12"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    fill="none"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>{' '}
-              tech courses.
+                  {i}
+                </span>
+              ))}
+              <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-card bg-card text-sm text-muted-foreground shadow-premium">
+                +
+              </span>
+            </div>
+            <p className="mt-5 text-[17px] font-medium leading-snug tracking-[-0.01em]">
+              Feedback,
+              <br />
+              every time.
+            </p>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">Mentors review each submission.</p>
+          </div>
+
+          {/* Copy */}
+          <div className="relative z-10 mx-auto max-w-[860px] text-center animate-fade-rise">
+            <h1 className="font-display text-[46px] leading-[0.95] tracking-[-0.025em] min-[400px]:text-[52px] sm:text-[72px] lg:text-[clamp(64px,10.5vh,92px)]">
+              Learn AI by doing,
+              <span className="block italic">one day at a time.</span>
             </h1>
 
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground text-balance">
-              100x Hub is the learning platform from Velozity Global Solutions. Whether you are
-              a student, a working professional or switching careers, you get structured
-              courses, real projects and genuine mentor feedback that move your career forward.
+            <p className="mx-auto mt-5 max-w-[22rem] text-[15px] leading-relaxed text-muted-foreground sm:mt-6 sm:max-w-md sm:text-[17px]">
+              Master prompt engineering, agentic AI and everyday automation through short daily
+              lessons, live practice and mentor feedback.
             </p>
 
-            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg" className="w-full sm:w-auto">
-                <Link href="/auth/login">
-                  Sign In
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
-                <a href="#courses">
-                  <Compass className="h-4 w-4" />
-                  Explore Courses
-                </a>
-              </Button>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+              <a href="/auth/login" className={cn(PILL_DARK, 'px-4 sm:px-5')}>
+                <span className="sm:hidden">Start learning</span>
+                <span className="hidden sm:inline">Sign in to start</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </a>
+              <a href="#how" className={cn(PILL_LIGHT, 'pl-2 pr-4 sm:pr-5')}>
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-white">
+                  <Play className="ml-0.5 h-3 w-3 fill-current" />
+                </span>
+                <span className="sm:hidden">How it works</span>
+                <span className="hidden sm:inline">See how it works</span>
+              </a>
             </div>
+          </div>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-primary" />
-                Invite-based access
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-primary" />
-                Mentor-graded projects
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-primary" />
-                Learn at your own pace
+          {/* Centre visual — in flow on small screens, pinned to the bottom edge on desktop */}
+          <HeroOrbit />
+
+          {/* Bottom-left note */}
+          <div className="absolute bottom-10 left-8 hidden w-44 xl:block">
+            <div className="h-px w-10 bg-foreground/25" />
+            <p className="mt-4 text-[15px] leading-snug text-muted-foreground">
+              Built for learners
+              <br />
+              who finish.
+            </p>
+            <div className="mt-4 flex -space-x-2">
+              {[
+                ['AR', 'bg-foreground text-background'],
+                ['PN', 'bg-primary text-white'],
+                ['RV', 'bg-muted text-foreground'],
+                ['KS', 'bg-foreground/80 text-background'],
+              ].map(([t, c]) => (
+                <span
+                  key={t}
+                  className={cn('grid h-9 w-9 place-items-center rounded-full border-2 border-background text-[10px] font-semibold', c)}
+                >
+                  {t}
+                </span>
+              ))}
+              <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-background bg-card text-sm text-muted-foreground shadow-premium">
+                +
               </span>
             </div>
           </div>
-        </div>
 
-        {/* Stats strip */}
-        <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-premium md:grid-cols-4">
-            {stats.map((stat) => (
-              <div key={stat.label} className="bg-card px-6 py-7 text-center">
-                <div className="font-display text-3xl font-semibold text-foreground">
-                  {stat.value}
+          {/* Bottom-right note */}
+          <div className="absolute bottom-10 right-8 hidden w-44 xl:block">
+            <Spark className="ml-14 h-5 w-5 text-foreground" />
+            <div className="mt-6 flex items-start gap-4">
+              <div className="mt-2.5 h-px w-10 shrink-0 bg-foreground/25" />
+              <p className="text-[15px] leading-snug text-muted-foreground">
+                Less theory.
+                <br />
+                More doing.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================== Features ===================== */}
+      <section id="features" className="scroll-mt-24 border-t border-border bg-surface py-16 sm:py-24 lg:py-32">
+        <div className={CONTAINER}>
+          <SectionHeading
+            eyebrow="Inside the platform"
+            title="A dedicated space"
+            italic="for learning that sticks."
+            text="Lessons, live practice, grading and progress live together, so you spend your time learning instead of hunting for links."
+          />
+
+          <div className="mt-12 grid gap-4 sm:mt-16 md:grid-cols-2 lg:grid-cols-3">
+            <FeatureCard
+              className="lg:col-span-2"
+              icon={MessageSquare}
+              title="Live class playground"
+              text="During class, mentors broadcast tasks and announcements in real time. Respond in-app and see who's done."
+            >
+              <div className="space-y-2">
+                <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-3">
+                  <span className="mt-0.5 rounded-full bg-primary-tint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                    Task
+                  </span>
+                  <p className="text-sm">Rewrite this prompt so the model takes on a clear role.</p>
                 </div>
-                <div className="mt-1 text-sm text-muted-foreground">{stat.label}</div>
+                <div className="flex items-center justify-between rounded-2xl border border-border bg-card p-3 text-sm">
+                  <span className="text-muted-foreground">12 of 18 learners completed</span>
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background">Mark done</span>
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </FeatureCard>
 
-      {/* ===================== Courses ===================== */}
-      <section id="courses" className="scroll-mt-24 border-t border-border bg-muted/30 py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              What we teach
-            </span>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Career-focused tracks, built to be finished
-            </h2>
-            <p className="mt-4 text-lg text-muted-foreground">
-              We cover the in-demand domains that get people hired. Pick your path and go deep
-              with a structured, mentor-guided course.
-            </p>
-          </div>
+            <FeatureCard icon={BookOpen} title="Day-by-day lessons" text="Short, sequenced lessons with resources you can come back to.">
+              <ul className="space-y-1.5 text-sm">
+                {[
+                  ['Anatomy of great prompts', true],
+                  ['Core prompting techniques', true],
+                  ['Advanced structuring', false],
+                ].map(([t, done]) => (
+                  <li key={t as string} className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2">
+                    {done ? (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
+                    ) : (
+                      <span className="h-4 w-4 shrink-0 rounded-full border border-input" />
+                    )}
+                    <span className={done ? '' : 'text-muted-foreground'}>{t}</span>
+                  </li>
+                ))}
+              </ul>
+            </FeatureCard>
 
-          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {courses.map((course) => {
-              const Icon = course.icon
-              return (
-                <div
-                  key={course.title}
-                  className="rounded-2xl border border-border bg-card p-6 shadow-premium shadow-premium-hover"
-                >
-                  <div className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="h-6 w-6" />
-                  </div>
-                  <h3 className="mt-5 text-xl font-semibold text-foreground">
-                    {course.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {course.description}
-                  </p>
+            <FeatureCard icon={Send} title="Mentor-graded assignments" text="Every submission is reviewed, with written feedback.">
+              <div className="rounded-2xl border border-border bg-card p-3 text-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate font-medium">Learning assistant</span>
+                  <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600">
+                    Approved
+                  </span>
                 </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  “Great constraints. Add an example output next time.”
+                </p>
+              </div>
+            </FeatureCard>
 
-      {/* ===================== Who it's for ===================== */}
-      <section className="py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              Who it&apos;s for
-            </span>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Built for everyone, not just students
-            </h2>
-            <p className="mt-4 text-lg text-muted-foreground">
-              Whoever you are and wherever you are starting from, there is a path here for you.
-            </p>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {audiences.map((audience) => {
-              const Icon = audience.icon
-              return (
-                <div
-                  key={audience.title}
-                  className="rounded-2xl border border-border bg-card p-6 shadow-premium"
-                >
-                  <div className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="h-6 w-6" />
+            <FeatureCard icon={ListChecks} title="Quizzes that stick" text="Quick checks after lessons, with a full review of your answers.">
+              <div className="space-y-1.5 text-sm">
+                {['The role', 'The output format', 'The greeting'].map((o, i) => (
+                  <div
+                    key={o}
+                    className={cn(
+                      'flex items-center gap-2.5 rounded-xl border px-3 py-2',
+                      i === 1 ? 'border-primary/40 bg-primary-tint' : 'border-border bg-card text-muted-foreground',
+                    )}
+                  >
+                    <span className={cn('h-3.5 w-3.5 rounded-full border', i === 1 ? 'border-primary bg-primary' : 'border-input')} />
+                    {o}
                   </div>
-                  <h3 className="mt-5 text-lg font-semibold text-foreground">
-                    {audience.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {audience.description}
-                  </p>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
+                ))}
+              </div>
+            </FeatureCard>
 
-      {/* ===================== Why 100x Hub ===================== */}
-      <section id="why" className="scroll-mt-24 border-t border-border py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              Why 100x Hub
-            </span>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              A platform designed around real progress
-            </h2>
-            <p className="mt-4 text-lg text-muted-foreground">
-              Most courses leave you with notes and good intentions. 100x Hub is engineered to
-              get you to the finish line.
-            </p>
-          </div>
+            <FeatureCard icon={Trophy} title="XP, streaks & leaderboard" text="Points, daily streaks and badges keep momentum visible.">
+              <ul className="space-y-1.5 text-sm">
+                {[
+                  { n: 1, name: 'Learner A', xp: '1,420' },
+                  { n: 2, name: 'Learner B', xp: '1,310' },
+                  { n: 3, name: 'You', xp: '1,240', me: true },
+                ].map((r) => (
+                  <li
+                    key={r.n}
+                    className={cn(
+                      'flex items-center gap-3 rounded-xl border px-3 py-2',
+                      r.me ? 'border-primary/40 bg-primary-tint font-medium' : 'border-border bg-card',
+                    )}
+                  >
+                    <span className="w-3 text-xs text-muted-foreground">{r.n}</span>
+                    <span className="flex-1">{r.name}</span>
+                    <span className="text-xs text-muted-foreground">{r.xp} XP</span>
+                  </li>
+                ))}
+              </ul>
+            </FeatureCard>
 
-          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {features.map((feature) => {
-              const Icon = feature.icon
-              return (
-                <div
-                  key={feature.title}
-                  className="rounded-2xl border border-border bg-card p-6 shadow-premium"
-                >
-                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="h-5 w-5" />
+            <FeatureCard icon={CalendarDays} title="Your calendar" text="Live sessions and deadlines in a single weekly view.">
+              <div className="grid grid-cols-7 gap-1.5 text-center text-[11px]">
+                {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+                  <div key={i} className="space-y-1.5">
+                    <span className="block text-muted-foreground">{d}</span>
+                    <span
+                      className={cn(
+                        'grid aspect-square place-items-center rounded-lg border',
+                        i === 2
+                          ? 'border-primary bg-primary text-white'
+                          : i === 0 || i === 4
+                            ? 'border-border bg-card font-medium'
+                            : 'border-transparent text-muted-foreground',
+                      )}
+                    >
+                      {i + 10}
+                    </span>
                   </div>
-                  <h3 className="mt-4 text-lg font-semibold text-foreground">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {feature.description}
-                  </p>
+                ))}
+              </div>
+            </FeatureCard>
+
+            <FeatureCard
+              className="lg:col-span-2"
+              icon={Gauge}
+              title="Execution Score"
+              text="One 0–100 number that shows how consistently you execute, and where to focus next."
+            >
+              <div className="grid items-center gap-5 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[auto_1fr]">
+                <div className="flex items-baseline gap-1.5 sm:pr-5 sm:border-r sm:border-border">
+                  <span className="font-display text-5xl leading-none">82</span>
+                  <span className="text-xs text-muted-foreground">/ 100</span>
                 </div>
-              )
-            })}
+                <div className="space-y-3">
+                  {[
+                    { l: 'Lessons completed', w: 45, v: 86 },
+                    { l: 'Assignments approved', w: 35, v: 78 },
+                    { l: 'Streak momentum', w: 20, v: 71 },
+                  ].map((p) => (
+                    <div key={p.l}>
+                      <div className="flex justify-between text-xs">
+                        <span>{p.l}</span>
+                        <span className="text-muted-foreground">{p.w}% weight</span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+                        <div className="h-full rounded-full bg-primary" style={{ width: `${p.v}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </FeatureCard>
           </div>
         </div>
       </section>
 
       {/* ===================== How it works ===================== */}
-      <section id="how" className="scroll-mt-24 border-t border-border bg-muted/30 py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              How it works
-            </span>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              From sign-up to job-ready in four steps
-            </h2>
-          </div>
+      <section id="how" className="scroll-mt-24 py-16 sm:py-24 lg:py-32">
+        <div className={CONTAINER}>
+          <SectionHeading
+            eyebrow="How it works"
+            title="Four simple steps,"
+            italic="every single day."
+            text="Every day follows the same loop, so you always know what to do next."
+          />
 
-          <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((step) => (
-              <div
-                key={step.number}
-                className="relative rounded-2xl border border-border bg-card p-6 shadow-premium"
-              >
-                <div className="font-display text-4xl font-semibold text-primary/25">
-                  {step.number}
-                </div>
-                <h3 className="mt-3 text-lg font-semibold text-foreground">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {step.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===================== What you get ===================== */}
-      <section className="py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              Everything included
-            </span>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              One focused course. Everything you need to master it.
-            </h2>
-            <p className="mt-4 text-lg text-muted-foreground">
-              No scattered tutorials, no decision fatigue. Your course track bundles lessons,
-              practice and feedback into one clear path.
-            </p>
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-              {outcomes.map((outcome) => (
-                <li key={outcome} className="flex items-start gap-2.5 text-sm text-foreground">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                  {outcome}
+          <ol className="relative mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:mt-16 lg:grid-cols-4 lg:gap-6">
+            <div aria-hidden="true" className="absolute left-[12.5%] right-[12.5%] top-7 hidden h-px bg-border lg:block" />
+            {steps.map((s, i) => {
+              const Icon = s.icon
+              return (
+                <li key={s.title} className="relative flex flex-col items-center text-center">
+                  <span
+                    className={cn(
+                      'relative grid h-14 w-14 place-items-center rounded-full border bg-card shadow-premium',
+                      i === 0 ? 'border-primary text-primary' : 'border-border text-foreground',
+                    )}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="mt-5 text-xs font-medium text-muted-foreground">Step {i + 1}</span>
+                  <h3 className="mt-1 text-lg font-semibold">{s.title}</h3>
+                  <p className="mt-2 max-w-[15rem] text-sm leading-relaxed text-muted-foreground">{s.text}</p>
                 </li>
-              ))}
-            </ul>
-            <Button asChild size="lg" className="mt-9">
-              <Link href="/auth/login">
-                Sign in to your account
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-
-          <div className="relative">
-            <div className="pointer-events-none absolute -inset-4 -z-10 rounded-3xl bg-primary/10 blur-2xl" />
-            <div className="rounded-3xl border border-border bg-card p-8 shadow-premium">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
-                    <Trophy className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold text-foreground">Your progress</div>
-                    <div className="text-xs text-muted-foreground">Full-Stack Web Dev</div>
-                  </div>
-                </div>
-                <span className="rounded-full bg-primary/12 px-2.5 py-1 text-xs font-semibold text-primary">
-                  Level 4
-                </span>
-              </div>
-
-              <div className="mt-6 space-y-4">
-                <div>
-                  <div className="flex justify-between text-xs font-medium text-muted-foreground">
-                    <span>Course completion</span>
-                    <span>68%</span>
-                  </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full w-[68%] rounded-full bg-primary" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-3 pt-2">
-                  <div className="rounded-xl border border-border bg-background p-3 text-center">
-                    <div className="font-display text-xl font-semibold text-foreground">
-                      1,240
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">XP earned</div>
-                  </div>
-                  <div className="rounded-xl border border-border bg-background p-3 text-center">
-                    <div className="font-display text-xl font-semibold text-foreground">
-                      24
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">Day streak</div>
-                  </div>
-                  <div className="rounded-xl border border-border bg-background p-3 text-center">
-                    <div className="font-display text-xl font-semibold text-foreground">
-                      #3
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">Leaderboard</div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 rounded-xl border border-border bg-background p-3">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                    <Sparkles className="h-4 w-4" />
-                  </div>
-                  <div className="text-xs">
-                    <div className="font-semibold text-foreground">Badge unlocked</div>
-                    <div className="text-muted-foreground">Committed Learner · 350 XP</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+              )
+            })}
+          </ol>
         </div>
       </section>
 
-      {/* ===================== About Velozity ===================== */}
-      <section
-        id="about"
-        className="scroll-mt-24 border-y border-border bg-muted/30 py-24"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              About the company
-            </span>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Velozity Global Solutions
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-              Velozity Global Solutions is a technology and talent company on a mission to make
-              world-class, practical tech education accessible to everyone. We believe skills
-              are built by doing, so we built 100x Hub, a learning platform where every learner
-              gets a focused course, real projects and genuine mentor feedback.
-            </p>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-              Students, working professionals and career switchers all learn here. Whoever you
-              are, we help you build the skills that get you hired and the confidence to use
-              them.
+      {/* ===================== What you'll learn (editorial index) ===================== */}
+      <section id="learn" className="scroll-mt-24 border-t border-border py-16 sm:py-24 lg:py-32">
+        <div className={CONTAINER}>
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
+            <div>
+              <Eyebrow>What you&apos;ll learn</Eyebrow>
+              <h2 className="mt-4 font-display text-[44px] leading-[1] sm:text-6xl">
+                Practical AI skills
+                <span className="block italic">you&apos;ll use every day.</span>
+              </h2>
+            </div>
+            <p className="max-w-md text-base leading-relaxed text-muted-foreground lg:justify-self-end">
+              From writing your first great prompt to handing whole workflows to AI agents, every
+              skill is aimed at the work you actually do.
             </p>
           </div>
 
-          <div className="mx-auto mt-14 grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-3">
-            <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-premium">
-              <div className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
-                <Rocket className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 font-semibold text-foreground">Our mission</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Turn ambition into employable, real-world skill for everyone who learns here.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-premium">
-              <div className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
-                <Users className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 font-semibold text-foreground">Our approach</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Focused courses, hands-on projects and mentors who actually review your work.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-premium">
-              <div className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
-                <Star className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 font-semibold text-foreground">Our promise</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                A clear path, real accountability and a portfolio you can be proud of.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===================== Testimonials ===================== */}
-      <section className="py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              Learner stories
-            </span>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Loved by learners who actually finished
-            </h2>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {testimonials.map((testimonial) => (
-              <figure
-                key={testimonial.name}
-                className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-premium"
+          <ol className="mt-14 border-t border-foreground/15 sm:mt-16">
+            {skills.map((skill, i) => (
+              <li
+                key={skill.title}
+                className="group grid gap-3 border-b border-border py-8 sm:py-9 md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1.15fr)] md:items-start md:gap-10"
               >
-                <Quote className="h-7 w-7 text-primary/30" />
-                <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-foreground">
-                  “{testimonial.quote}”
-                </blockquote>
-                <div className="mt-5 flex items-center gap-1 text-primary">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                  ))}
+                <span className="font-display text-xl italic leading-none text-primary md:pt-3">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3 className="font-display text-[34px] leading-[1.02] transition-transform duration-300 group-hover:translate-x-1 sm:text-[44px]">
+                  {skill.title}
+                </h3>
+                <div className="md:pt-1.5">
+                  <p className="text-[15px] leading-relaxed text-muted-foreground">{skill.text}</p>
+                  <div className="mt-5 flex flex-wrap items-center gap-2">
+                    {skill.tags.map((tag, t) => (
+                      <span key={tag} className="inline-flex items-center gap-2">
+                        <span className="rounded-full border border-border bg-card px-3 py-1 text-xs text-foreground/80 transition-colors group-hover:border-foreground/20">
+                          {tag}
+                        </span>
+                        {skill.flow && t < skill.tags.length - 1 && (
+                          <ArrowRight className="h-3 w-3 text-subtle-foreground" />
+                        )}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <figcaption className="mt-3 flex items-center gap-3 border-t border-border pt-4">
-                  <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                    {testimonial.name.charAt(0)}
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold text-foreground">
-                      {testimonial.name}
-                    </div>
-                    <div className="text-xs text-muted-foreground">{testimonial.role}</div>
-                  </div>
-                </figcaption>
-              </figure>
+              </li>
             ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ===================== Who it's for ===================== */}
+      <section className="border-t border-border bg-surface py-16 sm:py-24 lg:py-32">
+        <div className={CONTAINER}>
+          <SectionHeading eyebrow="Who it's for" title="Made for anyone" italic="ready to use AI well." />
+          <div className="mt-16 grid gap-4 md:grid-cols-3">
+            {audiences.map((a) => {
+              const Icon = a.icon
+              return (
+                <div key={a.title} className="rounded-3xl border border-border bg-card p-7 shadow-premium shadow-premium-hover">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary-tint text-primary">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-6 text-lg font-semibold">{a.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a.text}</p>
+                </div>
+              )
+            })}
           </div>
         </div>
       </section>
 
       {/* ===================== FAQ ===================== */}
-      <section id="faq" className="scroll-mt-24 border-t border-border bg-muted/30 py-24">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              FAQ
-            </span>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Questions, answered
+      <section id="faq" className="scroll-mt-24 py-16 sm:py-24 lg:py-32">
+        <div className={cn(CONTAINER, 'grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20')}>
+          <div>
+            <Eyebrow>FAQ</Eyebrow>
+            <h2 className="mt-4 font-display text-[44px] leading-[1] sm:text-6xl">
+              Questions,
+              <span className="block italic">answered.</span>
             </h2>
+            <p className="mt-6 max-w-sm text-base leading-relaxed text-muted-foreground">
+              Anything else? Your programme admin can help with access and scheduling.
+            </p>
           </div>
 
-          <Accordion type="single" collapsible className="mt-10">
-            {faqs.map((faq) => (
+          <Accordion type="single" collapsible className="space-y-3">
+            {faqs.map((f) => (
               <AccordionItem
-                key={faq.question}
-                value={faq.question}
-                className="rounded-xl border border-border bg-card mb-3 px-5 last:border-b"
+                key={f.q}
+                value={f.q}
+                className="rounded-2xl border border-border bg-card px-5 shadow-premium last:border-b data-[state=open]:border-foreground/15"
               >
-                <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">
-                  {faq.question}
+                <AccordionTrigger className="py-5 text-left text-[15px] font-medium hover:no-underline">
+                  {f.q}
                 </AccordionTrigger>
-                <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
-                  {faq.answer}
+                <AccordionContent className="pb-5 pr-6 text-sm leading-relaxed text-muted-foreground">
+                  {f.a}
                 </AccordionContent>
               </AccordionItem>
             ))}
@@ -774,127 +609,256 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ===================== Final CTA ===================== */}
-      <section className="py-24">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-foreground px-6 py-16 text-center sm:px-12">
-            <div className="pointer-events-none absolute inset-0 -z-0">
-              <div className="absolute left-1/2 top-0 h-72 w-[640px] -translate-x-1/2 rounded-full bg-primary/30 blur-[100px]" />
-            </div>
+      {/* ===================== CTA + Footer (Graphy-style) ===================== */}
+      <footer className="relative overflow-hidden bg-surface pt-6">
+        <div className={CONTAINER}>
+          <div className="relative -mt-0 overflow-hidden rounded-[32px] bg-[#0a0a0a] px-6 pb-20 pt-24 text-center sm:px-12">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-full bg-[radial-gradient(75%_65%_at_50%_-8%,rgb(255_255_255/0.75)_0%,rgb(255_255_255/0.22)_38%,transparent_72%)]"
+            />
             <div className="relative">
-              <h2 className="mx-auto max-w-2xl font-display text-3xl font-semibold tracking-tight text-background text-balance sm:text-4xl">
-                Ready to build skills that actually get you hired?
+              <h2 className="mx-auto max-w-2xl font-display text-5xl leading-[1] text-white sm:text-6xl">
+                Ready to put <span className="italic">AI to work?</span>
               </h2>
-              <p className="mx-auto mt-4 max-w-xl text-lg text-background/70">
-                Start your journey with 100x Hub. Your first course is waiting.
+              <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-white/60">
+                Sign in and pick up exactly where your programme left off.
               </p>
-              <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Button asChild size="lg" className="w-full sm:w-auto">
-                  <Link href="/auth/login">
-                    Sign In
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="w-full border-background/25 bg-transparent text-background hover:bg-background/10 hover:text-background sm:w-auto"
-                >
-                  <Link href="/auth/login">I already have an account</Link>
-                </Button>
+              <a href="/auth/login" className={cn(PILL, 'mt-9 bg-white text-[#0a0a0a] hover:bg-white/90')}>
+                Sign in
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </a>
+            </div>
+          </div>
+
+          <div className="relative z-10 mt-6 rounded-[28px] border border-border bg-card p-8 shadow-float sm:p-10">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+              <div className="col-span-2 md:col-span-1">
+                <BrandLogo variant="wordmark" className="h-7" />
+                <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted-foreground">
+                  A day-by-day programme that turns AI know-how into everyday skill.
+                </p>
               </div>
+              <FooterColumn
+                title="Programme"
+                links={[
+                  { label: 'Features', href: '#features' },
+                  { label: 'How it works', href: '#how' },
+                  { label: "What you'll learn", href: '#learn' },
+                  { label: 'FAQ', href: '#faq' },
+                ]}
+              />
+              <FooterColumn
+                title="Platform"
+                links={[
+                  { label: 'Sign in', href: '/auth/login' },
+                  { label: 'Dashboard', href: '/dashboard' },
+                  { label: 'Leaderboard', href: '/dashboard/leaderboard' },
+                ]}
+              />
+              <FooterColumn
+                title="Company"
+                links={[{ label: 'Velozity Global Solutions', href: 'https://www.velozityglobal.com/', external: true }]}
+              />
+            </div>
+            <div className="mt-10 flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+              <p>
+                &copy; {new Date().getFullYear()}{' '}
+                <a
+                  href="https://www.velozityglobal.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+                >
+                  Velozity Global Solutions
+                </a>. All rights reserved.
+              </p>
+              <p>Built for learners who finish what they start.</p>
             </div>
           </div>
         </div>
-      </section>
 
-      {/* ===================== Footer ===================== */}
-      <footer className="border-t border-border bg-card">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
-            <div className="col-span-2 md:col-span-1">
-              <Logo />
-              <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-                The execution-first learning platform by Velozity Global Solutions.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-semibold text-foreground">Courses</h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
-                <li>
-                  <a href="#courses" className="transition-colors hover:text-foreground">
-                    Web Development
-                  </a>
-                </li>
-                <li>
-                  <a href="#courses" className="transition-colors hover:text-foreground">
-                    Data Science
-                  </a>
-                </li>
-                <li>
-                  <a href="#courses" className="transition-colors hover:text-foreground">
-                    Cloud & DevOps
-                  </a>
-                </li>
-                <li>
-                  <a href="#courses" className="transition-colors hover:text-foreground">
-                    Interview Prep
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-semibold text-foreground">Platform</h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
-                <li>
-                  <a href="#why" className="transition-colors hover:text-foreground">
-                    Why 100x Hub
-                  </a>
-                </li>
-                <li>
-                  <a href="#how" className="transition-colors hover:text-foreground">
-                    How it works
-                  </a>
-                </li>
-                <li>
-                  <a href="#faq" className="transition-colors hover:text-foreground">
-                    FAQ
-                  </a>
-                </li>
-                <li>
-                  <Link href="/auth/login" className="transition-colors hover:text-foreground">
-                    Get Started
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-semibold text-foreground">Company</h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
-                <li>
-                  <a href="#about" className="transition-colors hover:text-foreground">
-                    About us
-                  </a>
-                </li>
-                <li>
-                  <Link href="/auth/login" className="transition-colors hover:text-foreground">
-                    Sign In
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row">
-            <p>&copy; {new Date().getFullYear()} Velozity Global Solutions. All rights reserved.</p>
-            <p>Built for learners who finish what they start.</p>
-          </div>
+        {/* Oversized watermark, cropped by the page edge */}
+        <div aria-hidden="true" className="pointer-events-none mt-4 h-[11vw] select-none overflow-hidden">
+          <p className="whitespace-nowrap text-center font-display text-[13.5vw] leading-[0.85] text-foreground/[0.06]">
+            Rethink Passion
+          </p>
         </div>
       </footer>
+    </div>
+  )
+}
+
+/* ============================================================================
+   Building blocks
+   ========================================================================== */
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
+      <Spark className="h-3.5 w-3.5" />
+      {children}
+    </span>
+  )
+}
+
+function SectionHeading({
+  eyebrow,
+  title,
+  italic,
+  text,
+}: {
+  eyebrow: string
+  title: string
+  italic: string
+  text?: string
+}) {
+  return (
+    <div className="mx-auto max-w-2xl text-center">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 className="mt-4 font-display text-[44px] leading-[1] sm:text-6xl">
+        {title}
+        <span className="block italic">{italic}</span>
+      </h2>
+      {text && <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-muted-foreground">{text}</p>}
+    </div>
+  )
+}
+
+function FeatureCard({
+  icon: Icon,
+  title,
+  text,
+  children,
+  className,
+}: {
+  icon: React.ComponentType<{ className?: string }>
+  title: string
+  text: string
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div className={cn('flex flex-col rounded-3xl border border-border bg-card p-6 shadow-premium sm:p-7', className)}>
+      <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary-tint text-primary">
+        <Icon className="h-[18px] w-[18px]" />
+      </span>
+      <h3 className="mt-5 text-lg font-semibold">{title}</h3>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{text}</p>
+      <div className="mt-6 flex-1 rounded-2xl bg-surface p-3">{children}</div>
+    </div>
+  )
+}
+
+function FooterColumn({
+  title,
+  links,
+}: {
+  title: string
+  links: { label: string; href: string; external?: boolean }[]
+}) {
+  return (
+    <div>
+      <h3 className="text-sm font-semibold">{title}</h3>
+      <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+        {links.map((l) => (
+          <li key={l.label}>
+            {l.external ? (
+              <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-foreground">
+                {l.label}
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            ) : l.href.startsWith('#') ? (
+              <a href={l.href} className="hover:text-foreground">
+                {l.label}
+              </a>
+            ) : (
+              <a href={l.href} className="hover:text-foreground">
+                {l.label}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Circular rotating text badge. */
+function RotatingBadge() {
+  return (
+    <div className="relative h-28 w-28">
+      <svg viewBox="0 0 100 100" className="animate-spin-slow h-full w-full text-foreground">
+        <defs>
+          <path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+        </defs>
+        <text className="fill-current text-[9.5px] uppercase tracking-[0.2em]">
+          <textPath href="#badge-circle">Learn by doing · Every single day ·</textPath>
+        </text>
+      </svg>
+      <Spark className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 text-primary" />
+    </div>
+  )
+}
+
+/**
+ * Centre visual: the AI emblem with the programme's daily loop orbiting it as
+ * tilted glass cards (a nod to the Mindly reference). Fixed 720×440 stage,
+ * scaled down on smaller screens so the composition never breaks.
+ */
+function HeroOrbit() {
+  const cards = [
+    { icon: BookOpen, title: 'Learn', text: 'Short daily lessons.', tint: 'bg-primary-tint text-primary', pos: 'left-[70px] top-[70px]', tilt: '[transform:perspective(900px)_rotateY(24deg)_rotate(-6deg)]' },
+    { icon: Radio, title: 'Practise', text: 'Live tasks in class.', tint: 'bg-foreground text-background', pos: 'left-[120px] top-[250px]', tilt: '[transform:perspective(900px)_rotateY(18deg)_rotate(4deg)]' },
+    { icon: Send, title: 'Submit', text: 'Mentor feedback.', tint: 'bg-primary text-white', pos: 'right-[70px] top-[90px]', tilt: '[transform:perspective(900px)_rotateY(-24deg)_rotate(6deg)]' },
+    { icon: Trophy, title: 'Level up', text: 'XP, streaks & score.', tint: 'bg-muted text-foreground', pos: 'right-[110px] top-[265px]', tilt: '[transform:perspective(900px)_rotateY(-18deg)_rotate(-4deg)]' },
+  ]
+
+  return (
+    <div
+      aria-hidden="true"
+      className="relative mx-auto mt-8 h-[215px] w-full max-w-[720px] sm:mt-12 sm:h-[340px] lg:absolute lg:bottom-0 lg:left-1/2 lg:mt-0 lg:h-[340px] lg:w-[720px] lg:-translate-x-1/2"
+    >
+      <div className="absolute left-1/2 top-0 h-[440px] w-[720px] origin-top -translate-x-1/2 scale-[0.5] min-[400px]:scale-[0.54] sm:scale-[0.85]">
+        {/* soft glow + orbit ellipse */}
+        <div className="absolute left-1/2 top-[150px] h-[300px] w-[420px] -translate-x-1/2 rounded-full bg-primary/15 blur-[80px]" />
+        <div className="absolute left-1/2 top-[110px] h-[300px] w-[680px] -translate-x-1/2 rounded-[100%] border border-border" />
+
+        {/* decorative glass tiles for depth */}
+        <div className="absolute left-[18px] top-[150px] h-[150px] w-[70px] rounded-2xl border border-border/70 bg-gradient-to-b from-card to-transparent [transform:perspective(900px)_rotateY(40deg)]" />
+        <div className="absolute right-[18px] top-[160px] h-[150px] w-[70px] rounded-2xl border border-border/70 bg-gradient-to-b from-card to-transparent [transform:perspective(900px)_rotateY(-40deg)]" />
+
+        {/* emblem */}
+        <div className="absolute left-1/2 top-[70px] -translate-x-1/2">
+          <div className="relative grid h-[300px] w-[300px] place-items-center rounded-full bg-gradient-to-b from-card to-muted shadow-float">
+            <div className="absolute inset-3 rounded-full border border-border" />
+            <img src="/brand/velozity-mark.svg" alt="" className="relative h-[200px] w-[200px] select-none drop-shadow-[0_18px_30px_rgb(237_28_36/0.25)]" draggable={false} />
+          </div>
+        </div>
+
+        {/* orbiting step cards */}
+        {cards.map((c) => {
+          const Icon = c.icon
+          return (
+            <div
+              key={c.title}
+              className={cn(
+                'absolute flex w-[190px] items-center gap-3 rounded-2xl border border-white/70 bg-card/80 p-3.5 shadow-float backdrop-blur-md',
+                c.pos,
+                c.tilt,
+              )}
+            >
+              <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl', c.tint)}>
+                <Icon className="h-[18px] w-[18px]" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[15px] font-semibold leading-tight">{c.title}</span>
+                <span className="block truncate text-xs text-muted-foreground">{c.text}</span>
+              </span>
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }

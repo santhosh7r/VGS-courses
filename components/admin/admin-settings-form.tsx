@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 
 export default function AdminSettingsForm({
   email,
@@ -69,7 +70,7 @@ export default function AdminSettingsForm({
     <div className="max-w-2xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Admin Profile</CardTitle>
+          <CardTitle>Your Profile</CardTitle>
           <CardDescription>Signed in as {email}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -96,8 +97,7 @@ export default function AdminSettingsForm({
         <CardContent className="space-y-5">
           <div>
             <label className="text-sm font-medium mb-1.5 block">New password</label>
-            <Input
-              type="password"
+            <PasswordInput
               value={pwd.next}
               onChange={(e) => setPwd((p) => ({ ...p, next: e.target.value }))}
               placeholder="At least 8 characters"
@@ -105,8 +105,7 @@ export default function AdminSettingsForm({
           </div>
           <div>
             <label className="text-sm font-medium mb-1.5 block">Confirm new password</label>
-            <Input
-              type="password"
+            <PasswordInput
               value={pwd.confirm}
               onChange={(e) => setPwd((p) => ({ ...p, confirm: e.target.value }))}
             />

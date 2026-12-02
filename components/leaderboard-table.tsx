@@ -21,46 +21,46 @@ export default function LeaderboardTable({
   emptyMessage?: string
 }) {
   if (rows.length === 0) {
-    return <p className="text-sm text-muted-foreground">{emptyMessage}</p>
+    return <p className="py-6 text-center text-sm text-muted-foreground">{emptyMessage}</p>
   }
 
   return (
-    <div className="space-y-2">
+    <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
       {rows.map((r, i) => {
         const isMe = currentUserId != null && r.id === currentUserId
         return (
           <div
             key={r.id}
-            className={`flex items-center justify-between p-3 rounded-lg border ${
-              isMe ? 'border-primary bg-primary/5' : 'border-border'
+            className={`flex items-center justify-between gap-3 px-3 py-2.5 sm:px-4 ${
+              isMe ? 'bg-primary-tint' : ''
             }`}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <span
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums ${
                   i === 0
-                    ? 'bg-yellow-500/20 text-yellow-600'
+                    ? 'bg-amber-500/15 text-amber-600'
                     : i === 1
                       ? 'bg-slate-400/20 text-slate-500'
                       : i === 2
-                        ? 'bg-orange-500/20 text-orange-600'
+                        ? 'bg-primary/15 text-primary'
                         : 'bg-muted text-muted-foreground'
                 }`}
               >
                 {i + 1}
               </span>
-              <span className="font-medium">
+              <span className="truncate font-medium">
                 {r.full_name || 'Student'}
                 {isMe && <span className="text-primary"> (you)</span>}
               </span>
             </div>
-            <div className="flex items-center gap-4 text-sm">
-              <span className="flex items-center gap-1 text-orange-500">
-                <Flame className="w-4 h-4" />
+            <div className="flex shrink-0 items-center gap-3 text-sm tabular-nums sm:gap-4">
+              <span className="flex items-center gap-1 text-primary">
+                <Flame className="h-4 w-4" />
                 {r.streak}d
               </span>
               <span className="flex items-center gap-1 font-semibold">
-                <Zap className="w-4 h-4 text-yellow-500" />
+                <Zap className="h-4 w-4 text-amber-500" />
                 {r.xp} XP
               </span>
             </div>

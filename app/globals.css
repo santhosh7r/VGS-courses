@@ -4,84 +4,99 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ==========================================================================
-   100X HUB — premium design system
-   Palette: Orange #F97316 · Black #0B0B0C · White · Warm Sand #F5EFE6
+   RETHINK PASSION — design system
+   White surfaces, ink text and one accent: Velozity Red #ED1C24
+   (hover #C5151C). Display type is an editorial serif; UI type is Geist.
    ========================================================================== */
 
 :root {
-  --background: #f6f4ef;
-  --foreground: #111111;
+  --background: #ffffff;
+  --foreground: #1c1c1c;
   --card: #ffffff;
-  --card-foreground: #111111;
+  --card-foreground: #1c1c1c;
   --popover: #ffffff;
-  --popover-foreground: #111111;
-  --primary: #f97316;
+  --popover-foreground: #1c1c1c;
+  --primary: #ed1c24;
+  --primary-hover: #c5151c;
   --primary-foreground: #ffffff;
-  --secondary: #f5efe6;
-  --secondary-foreground: #1a1a1a;
-  --muted: #f1ece3;
-  --muted-foreground: #6b7280;
-  --accent: #f5efe6;
-  --accent-foreground: #1a1a1a;
-  --destructive: #dc2626;
+  --primary-tint: #fdeced;
+  --secondary: #f5f3ef;
+  --secondary-foreground: #1c1c1c;
+  --muted: #f5f3ef;
+  --muted-foreground: #6d6961;
+  --subtle-foreground: #999690;
+  --accent: #f5f3ef;
+  --accent-foreground: #1c1c1c;
+  --destructive: #c5151c;
   --destructive-foreground: #ffffff;
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #f97316;
-  --chart-1: #f97316;
-  --chart-2: #fb923c;
-  --chart-3: #fdba74;
-  --chart-4: #c2410c;
-  --chart-5: #9a3412;
-  --radius: 0.85rem;
+  --border: #ebe8e2;
+  --input: #e7e3db;
+  --ring: #ed1c24;
+  --ink: #1c1c1c;
+  --ink-foreground: #ffffff;
+  --chart-1: #ed1c24;
+  --chart-2: #1c1c1c;
+  --chart-3: #999690;
+  --chart-4: #f2a5a8;
+  --chart-5: #6d6961;
+  --radius: 0.75rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #111111;
-  --sidebar-primary: #f97316;
+  --sidebar-foreground: #1c1c1c;
+  --sidebar-primary: #ed1c24;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f5efe6;
-  --sidebar-accent-foreground: #1a1a1a;
-  --sidebar-border: #e9e4da;
-  --sidebar-ring: #f97316;
+  --sidebar-accent: #f5f3ef;
+  --sidebar-accent-foreground: #1c1c1c;
+  --sidebar-border: #ebe8e2;
+  --sidebar-ring: #ed1c24;
+  /* Soft page wash behind app content, so white cards stay crisp. */
+  --surface: #faf9f5;
 }
 
 .dark {
-  --background: #0b0b0c;
-  --foreground: #fafafa;
-  --card: #141416;
-  --card-foreground: #fafafa;
-  --popover: #141416;
-  --popover-foreground: #fafafa;
-  --primary: #ff7a1a;
-  --primary-foreground: #0b0b0c;
-  --secondary: #1c1c1f;
-  --secondary-foreground: #fafafa;
-  --muted: #1c1c1f;
-  --muted-foreground: #9ca3af;
-  --accent: #232326;
-  --accent-foreground: #fafafa;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #232326;
-  --input: #2a2a2e;
-  --ring: #ff7a1a;
-  --chart-1: #ff7a1a;
-  --chart-2: #fb923c;
-  --chart-3: #fdba74;
-  --chart-4: #ea580c;
-  --chart-5: #ffb37a;
-  --sidebar: #141416;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #ff7a1a;
-  --sidebar-primary-foreground: #0b0b0c;
-  --sidebar-accent: #232326;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: #232326;
-  --sidebar-ring: #ff7a1a;
+  --background: #0f0f0f;
+  --foreground: #f5f3ef;
+  --card: #171717;
+  --card-foreground: #f5f3ef;
+  --popover: #171717;
+  --popover-foreground: #f5f3ef;
+  --primary: #ed1c24;
+  --primary-hover: #ff3b42;
+  --primary-foreground: #ffffff;
+  --primary-tint: #2a1213;
+  --secondary: #1f1f1f;
+  --secondary-foreground: #f5f3ef;
+  --muted: #1f1f1f;
+  --muted-foreground: #a09c92;
+  --subtle-foreground: #7d7a73;
+  --accent: #232323;
+  --accent-foreground: #f5f3ef;
+  --destructive: #ff4d53;
+  --destructive-foreground: #0f0f0f;
+  --border: #2a2a2a;
+  --input: #2f2f2f;
+  --ring: #ed1c24;
+  --ink: #f5f3ef;
+  --ink-foreground: #0f0f0f;
+  --chart-1: #ed1c24;
+  --chart-2: #f5f3ef;
+  --chart-3: #a09c92;
+  --chart-4: #f2a5a8;
+  --chart-5: #6d6961;
+  --sidebar: #121212;
+  --sidebar-foreground: #f5f3ef;
+  --sidebar-primary: #ed1c24;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1f1f1f;
+  --sidebar-accent-foreground: #f5f3ef;
+  --sidebar-border: #262626;
+  --sidebar-ring: #ed1c24;
+  --surface: #0b0b0b;
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-serif: ui-serif, Georgia, serif;
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -119,6 +134,12 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-surface: var(--surface);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-tint: var(--primary-tint);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
 }
 
 @layer base {
@@ -130,10 +151,13 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  /* Elegant serif for large display headings (premium marketing feel). */
+  /* Editorial serif for display headings. The face ships a single weight,
+     so never synthesise a faux-bold version of it. */
   .font-display {
-    font-family: var(--font-serif);
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: -0.015em;
   }
   ::selection {
     background: color-mix(in srgb, var(--primary) 28%, transparent);
@@ -157,27 +181,82 @@
 }
 
 @layer utilities {
-  /* Soft, layered premium card shadow. */
+  /* Soft, layered card shadow: hairline ring + gentle lift. */
   .shadow-premium {
     box-shadow:
-      0 1px 2px -1px rgb(0 0 0 / 0.06),
-      0 4px 16px -4px rgb(0 0 0 / 0.08);
+      0 0 0 1px rgb(0 0 0 / 0.02),
+      0 1px 2px -1px rgb(0 0 0 / 0.05),
+      0 6px 20px -8px rgb(0 0 0 / 0.08);
   }
   .dark .shadow-premium {
     box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.02),
       0 1px 2px -1px rgb(0 0 0 / 0.5),
       0 8px 28px -8px rgb(0 0 0 / 0.6);
+  }
+  /* Larger floating shadow for hero cards & dialogs. */
+  .shadow-float {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.04),
+      0 12px 32px -12px rgb(0 0 0 / 0.14),
+      0 32px 64px -24px rgb(0 0 0 / 0.10);
+  }
+  .dark .shadow-float {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.5),
+      0 24px 48px -16px rgb(0 0 0 / 0.7);
   }
   .shadow-premium-hover {
     transition:
       box-shadow 0.25s ease,
-      transform 0.25s ease;
+      transform 0.25s ease,
+      border-color 0.25s ease;
   }
   .shadow-premium-hover:hover {
     transform: translateY(-2px);
     box-shadow:
-      0 2px 6px -2px rgb(0 0 0 / 0.1),
-      0 12px 32px -8px rgb(0 0 0 / 0.14);
+      0 2px 6px -2px rgb(0 0 0 / 0.08),
+      0 16px 36px -12px rgb(0 0 0 / 0.16);
+  }
+  /* Faint dotted backdrop used behind hero sections. */
+  .bg-dots {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      color-mix(in srgb, var(--foreground) 9%, transparent) 1px,
+      transparent 0
+    );
+    background-size: 28px 28px;
+  }
+  @keyframes float-y {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  .animate-float {
+    animation: float-y 6s ease-in-out infinite;
+  }
+  .animate-float-delayed {
+    animation: float-y 7s ease-in-out 1.2s infinite;
+  }
+  @keyframes spin-slow {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .animate-spin-slow {
+    animation: spin-slow 24s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-float,
+    .animate-float-delayed,
+    .animate-spin-slow,
+    .animate-fade-rise {
+      animation: none;
+    }
   }
   /* Subtle glass surface for floating panels. */
   .glass {

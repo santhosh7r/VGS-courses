@@ -7,8 +7,8 @@ import {
   CommandDialog, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem,
 } from '@/components/ui/command'
 import {
-  LayoutDashboard, BookOpen, Users, Bell, Plus, Settings, Trophy, GraduationCap,
-  ClipboardList, Search,
+  LayoutDashboard, BookOpen, CalendarDays, Users, Bell, Settings, Trophy, GraduationCap,
+  ClipboardList, Search, PanelsTopLeft,
 } from 'lucide-react'
 
 type Role = 'admin' | 'student'
@@ -22,12 +22,13 @@ interface SearchRow {
 
 const NAV: Record<Role, { label: string; href: string; icon: any }[]> = {
   admin: [
-    { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-    { label: 'Courses', href: '/admin/courses', icon: BookOpen },
-    { label: 'Students', href: '/admin/students', icon: Users },
-    { label: 'Notifications', href: '/admin/notifications', icon: Bell },
-    { label: 'New Course', href: '/admin/new-course', icon: Plus },
-    { label: 'Settings', href: '/admin/settings', icon: Settings },
+    { label: 'Dashboard', href: '/company', icon: LayoutDashboard },
+    { label: 'Courses', href: '/company/courses', icon: BookOpen },
+    { label: 'Course Management', href: '/company/course-management', icon: PanelsTopLeft },
+    { label: 'Calendar', href: '/company/calendar', icon: CalendarDays },
+    { label: 'Students', href: '/company/students', icon: Users },
+    { label: 'Notifications', href: '/company/notifications', icon: Bell },
+    { label: 'Settings', href: '/company/settings', icon: Settings },
   ],
   student: [
     { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -56,8 +57,14 @@ export default function CommandPalette({ role }: { role: Role }) {
         setOpen((o) => !o)
       }
     }
+    // The top-bar search button opens the palette via this event.
+    const openFromButton = () => setOpen(true)
     document.addEventListener('keydown', down)
-    return () => document.removeEventListener('keydown', down)
+    window.addEventListener('open-command-palette', openFromButton)
+    return () => {
+      document.removeEventListener('keydown', down)
+      window.removeEventListener('open-command-palette', openFromButton)
+    }
   }, [])
 
   // Lazy-load searchable records the first time the palette opens.
@@ -71,13 +78,13 @@ export default function CommandPalette({ role }: { role: Role }) {
           supabase.from('students').select('id, full_name, email').limit(100),
         ])
         for (const c of courses || [])
-          rows.push({ group: 'Courses', label: c.title, href: `/admin/courses/${c.id}` })
+          rows.push({ group: 'Courses', label: c.title, href: `/company/course-management/${c.id}` })
         for (const s of students || [])
           rows.push({
             group: 'Students',
             label: s.full_name || 'Unnamed student',
             sub: s.email || '',
-            href: `/admin/students/${s.id}`,
+            href: `/company/students/${s.id}`,
           })
       } else {
         const [{ data: lessons }, { data: assignments }] = await Promise.all([
@@ -117,7 +124,7 @@ export default function CommandPalette({ role }: { role: Role }) {
       open={open}
       onOpenChange={setOpen}
       title="Command palette"
-      description="Search and navigate 100x Hub"
+      description="Search and navigate Rethink Passion"
     >
       <CommandInput placeholder="Search pages, courses, people…  (⌘K)" />
       <CommandList>

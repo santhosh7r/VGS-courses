@@ -12,8 +12,8 @@ import {
   CartesianGrid,
 } from 'recharts'
 
-const PRIMARY = '#f97316'
-const ACCENT = '#fb923c'
+const PRIMARY = '#ed1c24'
+const ACCENT = '#f2a5a8'
 
 const tooltipStyle = {
   background: 'var(--card, #fff)',

@@ -1,2 +1,5 @@
 allowBuilds:
-  sharp: set this to true or false
+  sharp: false
+  "@prisma/engines": true
+  prisma: true
+  esbuild: true

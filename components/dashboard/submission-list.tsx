@@ -52,7 +52,7 @@ export default function SubmissionList({
               )}
 
               <Button asChild variant="outline">
-                <Link href={`/admin/submissions/${submission.id}`}>
+                <Link href={`/company/submissions/${submission.id}`}>
                   {submission.graded_at ? 'View / Re-grade' : 'Grade Submission'}
                 </Link>
               </Button>
